@@ -17,7 +17,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "app"))
 sys.path.insert(0, HERE)
-from folio.inkfeatures import aspect, features  # noqa: E402
+from bpss_writer.inkfeatures import aspect, features  # noqa: E402
 from ink_eval import label, load  # noqa: E402
 
 

@@ -219,15 +219,15 @@ impl FontCache {
     pub fn new() -> FontCache {
         let mut db = fontdb::Database::new();
         db.load_system_fonts();
-        // Folio's own fonts, when installed next to the program
-        for d in ["/usr/share/folio-page/fonts", "/usr/share/folio-writer/fonts", "/usr/local/share/folio-writer/fonts"] {
+        // its own fonts, when installed next to the program
+        for d in ["/usr/share/bpss-writer/fonts", "/usr/share/bpss-writer/fonts", "/usr/local/share/bpss-writer/fonts"] {
             if std::path::Path::new(d).is_dir() {
                 db.load_fonts_dir(d);
             }
         }
         // fonts a document carries (embedded fonts, extracted for this session)
         // (a list in the system's own form: ':' between folders on Linux, ';' on Windows)
-        if let Some(dirs) = std::env::var_os("FOLIO_FONT_DIRS") {
+        if let Some(dirs) = std::env::var_os("BPSS_FONT_DIRS") {
             for d in std::env::split_paths(&dirs) {
                 if d.is_dir() {
                     db.load_fonts_dir(d);

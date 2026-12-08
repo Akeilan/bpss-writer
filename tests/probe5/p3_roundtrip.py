@@ -1,6 +1,6 @@
 # Round trip: one document holding a bit of everything, saved in every format, opened again,
 # and compared feature by feature.
-import os as _o; TESTS = _o.environ["FOLIO_WRITER_TESTS"]; exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ["BPSS_WRITER_TESTS"]; exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 import zipfile, re, json
 exec(open("/tmp/p5/probes/ph.py").read())
@@ -8,7 +8,7 @@ OUTD = "/tmp/p5out/rt"; os.makedirs(OUTD, exist_ok=True)
 win.dialogs.confirm = lambda *a, **k: True
 MSG = []
 win.dialogs.message = lambda *a, **k: MSG.append(str(a[0])[:100] if a else "")
-PIC = os.path.join(os.environ["FOLIO_SHARE"], "icons", "folio-page-128.png")
+PIC = os.path.join(os.environ["BPSS_SHARE"], "icons", "bpss-writer-128.png")
 
 TAGS = ["w:tbl", "w:tc", "w:drawing", "w:pict", "w:footnoteReference", "w:endnoteReference", "w:commentReference", "w:ins", "w:del",
         "w:hyperlink", "w:bookmarkStart", "w:sdt", "w:fldChar", "w:fldSimple", "m:oMath", "w:numPr", "w:b", "w:i", "w:u",

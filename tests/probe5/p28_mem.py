@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ["FOLIO_WRITER_TESTS"]; exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ["BPSS_WRITER_TESTS"]; exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 def rss(): return int(open("/proc/self/status").read().split("VmRSS:")[1].split()[0]) // 1024
 def a():

@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 def a():
     yield 1.0
@@ -7,7 +7,7 @@ def a():
         E.ed.type_text("Paragraph %d of the body text that fills the pages.\n" % (i + 1))
     E.view.after_edit(); yield 0.5
     check("two pages", E.ed.page_count() >= 2, E.ed.page_count())
-    from folio import pagenum
+    from bpss_writer import pagenum
     pagenum.insert(win, "bottom", "center", "xofy"); yield 0.5
     check("footer on every page", all(E.ed.page_hf(i)[1] for i in range(E.ed.page_count())))
     # double-click the top margin of page 2: a header to type in

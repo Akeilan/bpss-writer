@@ -1,7 +1,7 @@
 //! Print what lands on pages a..b.
-use folio_core::document::Document;
-use folio_core::fonts::FontCache;
-use folio_core::paginate::layout_document;
+use bpss_core::document::Document;
+use bpss_core::fonts::FontCache;
+use bpss_core::paginate::layout_document;
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();

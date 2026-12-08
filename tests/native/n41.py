@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.32 (W3-07): master documents — Outlining > Master Document
 import os
@@ -6,8 +6,8 @@ import re
 import shutil
 import zipfile
 
-from folio.native import masterdoc as M
-from folio import masterui as MU
+from bpss_writer.native import masterdoc as M
+from bpss_writer import masterui as MU
 
 MSG = []
 win.dialogs.message = lambda text, *a, **k: MSG.append(text)
@@ -105,7 +105,7 @@ def a():
     check("expands from its file", "Second chapter text." in str(body(E.ed)), body(E.ed))
     # ---- Insert a document as a subdocument
     other = D + "/Appendix.docx"
-    from folio.native import docxbuild as B
+    from bpss_writer.native import docxbuild as B
     d = B.Doc()
     s = B.section()
     s["blocks"] = [B.para("Appendix", style="Heading1"), B.para("Appendix text.")]

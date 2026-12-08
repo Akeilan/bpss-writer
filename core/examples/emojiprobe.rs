@@ -1,4 +1,4 @@
-use folio_core::fonts::{is_emoji, FontCache};
+use bpss_core::fonts::{is_emoji, FontCache};
 
 fn main() {
     let mut fc = FontCache::new();

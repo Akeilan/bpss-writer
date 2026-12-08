@@ -1,9 +1,9 @@
 //! Page counts against what the original recorded (docProps/app.xml) for
 //! the corpus. Guards against regressions: the number of exact matches
 //! may only go up.
-use folio_core::document::Document;
-use folio_core::fonts::FontCache;
-use folio_core::paginate::layout_document;
+use bpss_core::document::Document;
+use bpss_core::fonts::FontCache;
+use bpss_core::paginate::layout_document;
 
 /// exact matches with the whole corpus (Apache POI's test documents plus the Word
 /// corpus), and with POI's alone when the Word corpus isn't on this machine
@@ -12,7 +12,7 @@ const BASELINE_POI: usize = 100;
 
 #[test]
 fn page_counts_match_word() {
-    let dirs = std::env::var("FOLIO_CORPUS")
+    let dirs = std::env::var("BPSS_CORPUS")
         .unwrap_or("/home/claude/corpus/poi/test-data/document:/home/claude/corpus/word".into());
     let mut paths: Vec<std::path::PathBuf> = Vec::new();
     for dir in dirs.split(':') {
@@ -37,7 +37,7 @@ fn page_counts_match_word() {
         if got == want { exact += 1 } else { misses.push(format!("{}: {got} vs {want}", p.file_name().unwrap().to_string_lossy())) }
     }
     eprintln!("exact {exact}/{total}");
-    if let Ok(out) = std::env::var("FOLIO_MISSES") {
+    if let Ok(out) = std::env::var("BPSS_MISSES") {
         std::fs::write(out, misses.join("\n")).ok();
     }
     let base = if std::path::Path::new("/home/claude/corpus/word").exists() { BASELINE } else { BASELINE_POI };

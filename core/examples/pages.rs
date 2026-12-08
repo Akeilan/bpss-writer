@@ -1,8 +1,8 @@
 //! Compare page counts with what the original recorded in the file:
 //! docProps/app.xml <Pages> and w:lastRenderedPageBreak.
-use folio_core::document::Document;
-use folio_core::fonts::FontCache;
-use folio_core::paginate::layout_document;
+use bpss_core::document::Document;
+use bpss_core::fonts::FontCache;
+use bpss_core::paginate::layout_document;
 
 fn main() {
     let mut fonts = FontCache::new();

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""W2-11 (one-off developer tool): Folio Writer always runs on its own engine since 2.30, so
+"""W2-11 (one-off developer tool): Word Processor always runs on its own engine since 2.30, so
 every test of "is the new engine in use" is True. This rewrites the app's source with that
 known, keeping the new-engine branch of each test and dropping the LibreOffice one.
 
-    python3 tools/drop_classic.py app/folio/*.py ...     (rewrites the files in place)
+    python3 tools/drop_classic.py app/bpss_writer/*.py ...     (rewrites the files in place)
 """
 import sys
 

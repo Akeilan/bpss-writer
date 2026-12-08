@@ -1,10 +1,10 @@
 # W5-19: every Office theme is readable - labels against their chrome, title-bar icons
 # against the title bar. Measured, not eyeballed.
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d)))
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d)))
 exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 from gi.repository import Gtk
-from folio import icons
+from bpss_writer import icons
 
 THEMES = ["Colorful", "Dark Gray", "Black", "White"]
 
@@ -51,10 +51,10 @@ def a():
         win.app.settings["theme"] = t
         win.app.apply_theme()
         yield 0.8
-        tabs = [w for w in find_class("folio-tabs")]
+        tabs = [w for w in find_class("bpss-tabs")]
         check("%s: the tab strip is there" % t, bool(tabs))
         bg = tabs[0].get_style_context().get_background_color(Gtk.StateFlags.NORMAL)
-        labels = [w for w in find_class("folio-tab") if not isinstance(w, Gtk.Label)]
+        labels = [w for w in find_class("bpss-tab") if not isinstance(w, Gtk.Label)]
         worst, who = 99.0, ""
         for w in labels:
             fg = w.get_style_context().get_color(Gtk.StateFlags.NORMAL)
@@ -65,15 +65,15 @@ def a():
                     w.get_style_context().list_classes())
         check("%s: every tab name stands out from the tab strip" % t, worst >= 3.0,
               "worst %.1f:1 on %s" % (worst, who))
-        rib = [w for w in find_class("folio-ribbon")]
+        rib = [w for w in find_class("bpss-ribbon")]
         rbg = rib[0].get_style_context().get_background_color(Gtk.StateFlags.NORMAL)
-        caps = [w for w in find_class("folio-caption")]
+        caps = [w for w in find_class("bpss-caption")]
         cworst = min([contrast(w.get_style_context().get_color(Gtk.StateFlags.NORMAL), rbg)
                       for w in caps] or [99.0])
         check("%s: group captions stand out from the ribbon" % t, cworst >= 3.0,
               "worst contrast %.1f:1" % cworst)
         # the title bar's own icons
-        bar = [w for w in find_class("folio-titlebar")]
+        bar = [w for w in find_class("bpss-titlebar")]
         if bar:
             tbg = bar[0].get_style_context().get_background_color(Gtk.StateFlags.NORMAL)
             img = icons.white_image("save", 16)

@@ -33,7 +33,7 @@ def ls(pct):
     return s
 
 
-profile = tempfile.mkdtemp(prefix="folio-tpl-")
+profile = tempfile.mkdtemp(prefix="bpss-tpl-")
 proc = subprocess.Popen(
     ["soffice", "--headless", "--invisible", "--norestore", "--nologo",
      "-env:UserInstallation=file://" + profile,

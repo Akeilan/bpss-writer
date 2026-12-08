@@ -1,11 +1,11 @@
-use folio_core::document::Document;
-use folio_core::editor::{Editor, Pos, PropEdit};
-use folio_core::fonts::FontCache;
+use bpss_core::document::Document;
+use bpss_core::editor::{Editor, Pos, PropEdit};
+use bpss_core::fonts::FontCache;
 
 /// The fixtures live in the repository (tools/make_core_fixtures.py writes them), so these
-/// tests run on any machine. FOLIO_CORPUS still points them at a bigger corpus (W5-22).
+/// tests run on any machine. BPSS_CORPUS still points them at a bigger corpus (W5-22).
 fn corpus() -> String {
-    std::env::var("FOLIO_CORPUS").ok()
+    std::env::var("BPSS_CORPUS").ok()
         .and_then(|d| d.split(':').map(String::from).find(|d| std::path::Path::new(d).join("sample.docx").exists()))
         .unwrap_or_else(|| format!("{}/tests/data", env!("CARGO_MANIFEST_DIR")))
 }
@@ -132,7 +132,7 @@ fn caret_geometry_and_hit() {
 }
 
 fn blank() -> Editor {
-    let doc = Document::open_path("/home/claude/folio2/share/templates/Normal-Letter.docx").unwrap();
+    let doc = Document::open_path("/home/claude/bpss-writer/share/templates/Normal-Letter.docx").unwrap();
     Editor::new(doc, FontCache::new())
 }
 
@@ -282,7 +282,7 @@ fn pictures_insert_wrap_move_delete() {
     assert_eq!(r.doc.images.len(), 1);
     let n = r.layout.pages[0].lines.iter().any(|l| {
         let p = &r.layout.paras[l.para];
-        p.units.iter().any(|u| u.kind == folio_core::layout::UnitKind::Object)
+        p.units.iter().any(|u| u.kind == bpss_core::layout::UnitKind::Object)
     });
     assert!(n);
     let _ = &mut r;
@@ -300,7 +300,7 @@ fn hf_text(e: &Editor, pg: usize) -> String {
         let p = &e.layout.paras[l.para];
         let line = &p.lines[l.line];
         for u in &p.units[line.start..line.end] {
-            if let folio_core::layout::UnitKind::Char(c) = u.kind {
+            if let bpss_core::layout::UnitKind::Char(c) = u.kind {
                 s.push(c);
             }
         }
@@ -330,7 +330,7 @@ fn headers_footers_page_numbers() {
     e.undo();
     assert_eq!(hf_text(&e, 2), before);
     e.edit_header_footer(None, false);
-    assert_eq!(e.story, folio_core::editor::Story::Body);
+    assert_eq!(e.story, bpss_core::editor::Story::Body);
 }
 
 #[test]
@@ -358,7 +358,7 @@ fn footnotes_insert_and_layout() {
     e.type_text("A sentence that needs a source.");
     e.move_to(e.doc_end(), false, false);
     assert!(e.insert_note(false));
-    assert_eq!(e.story, folio_core::editor::Story::Notes(0));
+    assert_eq!(e.story, bpss_core::editor::Story::Notes(0));
     e.type_text("The source.");
     let pg = &e.layout.pages[0];
     assert_eq!(pg.notes.len(), 1);
@@ -382,7 +382,7 @@ fn footnotes_insert_and_layout() {
 
 #[test]
 fn field_instructions_and_formats() {
-    use folio_core::editor::{format_date, parse_instr};
+    use bpss_core::editor::{format_date, parse_instr};
     let i = parse_instr(r#" DATE \@ "dddd, MMMM d, yyyy" \* MERGEFORMAT "#);
     assert_eq!(i.kind, "DATE");
     assert_eq!(i.switches[0], ('@', Some("dddd, MMMM d, yyyy".into())));
@@ -443,7 +443,7 @@ fn field_codes_toggle() {
     assert_eq!(e.doc.para_text(p), "Page 1");
     e.toggle_field_codes();
     let shown: String = e.layout.paras[0].units.iter().filter_map(|u| match u.kind {
-        folio_core::layout::UnitKind::Char(c) => Some(c),
+        bpss_core::layout::UnitKind::Char(c) => Some(c),
         _ => None,
     }).collect();
     assert!(shown.contains("{ PAGE"), "{shown}");
@@ -521,7 +521,7 @@ fn xml_of(e: &Editor, i: usize) -> String {
 
 #[test]
 fn track_changes_record_accept_reject() {
-    use folio_core::document::Markup;
+    use bpss_core::document::Markup;
     let mut e = blank();
     e.type_text("The quick fox");
     e.set_track_changes(true);
@@ -709,7 +709,7 @@ fn track_changes_table_rows() {
     assert!(e.delete_rows());
     assert_eq!(table_shape(&e), vec![2, 2, 2], "still in the XML");
     assert_eq!(visible(&e), 4);
-    assert!(e.all_changes().iter().any(|c| c.kind == folio_core::editor::ChangeKind::RowDelete));
+    assert!(e.all_changes().iter().any(|c| c.kind == bpss_core::editor::ChangeKind::RowDelete));
     // a row inserted while tracking, deleted again: gone for real
     let p = e.layout.paras.iter().find(|p| e.doc.dom.parent(p.node).map_or(false, |c| e.doc.dom.is(c, "w:tc"))).unwrap().node;
     e.move_to(Pos { para: p, off: 0 }, false, false);
@@ -820,5 +820,5 @@ fn copy_paste_keeps_formatting() {
     // pasting with Track Changes on is an insertion
     e.set_track_changes(true);
     e.paste_fragment(&frag, true);
-    assert!(e.all_changes().iter().any(|c| c.kind == folio_core::editor::ChangeKind::Insert));
+    assert!(e.all_changes().iter().any(|c| c.kind == bpss_core::editor::ChangeKind::Insert));
 }

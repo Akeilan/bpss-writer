@@ -1,6 +1,6 @@
-use folio_core::document::Document;
-use folio_core::editor::Editor;
-use folio_core::fonts::FontCache;
+use bpss_core::document::Document;
+use bpss_core::editor::Editor;
+use bpss_core::fonts::FontCache;
 
 fn main() {
     let mut n = 0;

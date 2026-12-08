@@ -1,4 +1,4 @@
-"""Folio's own OpenDocument and Word 97-2003 readers, and the OpenDocument writer, checked
+"""its own OpenDocument and Word 97-2003 readers, and the OpenDocument writer, checked
 against the engine (no window). Run in the build root: python3 tests/import_test.py
 Prints PASS/FAIL lines; exit code 1 on any failure."""
 import os
@@ -7,8 +7,8 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "app"))
-import folio_core  # noqa: E402
-from folio.native import importers, odfwrite, docxread, odfread, docread  # noqa: E402
+import bpss_core  # noqa: E402
+from bpss_writer.native import importers, odfwrite, docxread, odfread, docread  # noqa: E402
 
 DATA = os.path.join(HERE, "data", "import")
 FAILS = []
@@ -22,7 +22,7 @@ def check(name, cond, detail=""):
 
 def open_imported(path):
     tmp = tempfile.mkdtemp(prefix="fw-imp-")
-    return folio_core.Editor.open(importers.to_docx(path, os.path.join(tmp, "x.docx")))
+    return bpss_core.Editor.open(importers.to_docx(path, os.path.join(tmp, "x.docx")))
 
 
 def body(ed):

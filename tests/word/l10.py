@@ -1,6 +1,6 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
-from folio import bordermenu as BM
+from bpss_writer import bordermenu as BM
 def borders():
     fresh(); yield 0.3
     win.dialogs._new_table(3, 3); yield 1.0
@@ -29,7 +29,7 @@ def menus():
     shot("l10_hyph")
     respond("Hyphenation", Gtk.ResponseType.CANCEL); yield 0.4
 def fill():
-    from folio import filleffects
+    from bpss_writer import filleffects
     GLib.idle_add(lambda: (filleffects.dialog(win), False)[1]); yield 1.0
     check("Fill Effects", bool(dlg("Fill Effects")))
     shot("l10_fill")

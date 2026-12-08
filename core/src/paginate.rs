@@ -778,7 +778,7 @@ fn is_break(k: UnitKind) -> bool {
 
 fn no_floats() -> bool {
     static V: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *V.get_or_init(|| std::env::var("FOLIO_NOFLOAT").is_ok())
+    *V.get_or_init(|| std::env::var("BPSS_NOFLOAT").is_ok())
 }
 
 /// Header, footer and footnote heights, before the pages are made.

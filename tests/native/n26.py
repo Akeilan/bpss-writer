@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.29 (mailings): recipients, merge fields, address block, greeting line, rules,
 # preview, find recipient, Finish & Merge, envelopes, labels, highlight
@@ -18,8 +18,8 @@ def a():
     msgs = []
     win.dialogs.message = lambda *a, **k: msgs.append(a)
     win.dialogs.confirm = lambda *a, **k: True
-    from folio.native import mailmerge as MM
-    from folio import dlg_mail
+    from bpss_writer.native import mailmerge as MM
+    from bpss_writer import dlg_mail
     with open("/tmp/n26.csv", "w") as f:
         f.write("First Name,Last Name,Address Line 1,City,State,ZIP Code,Amount\n"
                 "Ann,Smith,1 Main St,Boston,MA,02101,250\n"
@@ -41,22 +41,22 @@ def a():
     ed.type_text(" Letter ")
     MM.insert_rule(win, {"kind": "record"})
     v.after_edit(); yield 0.2
-    text = "\n".join(t for _p, t, _l in __import__("folio.native.docops", fromlist=["x"]).paragraphs(ed))
+    text = "\n".join(t for _p, t, _l in __import__("bpss_writer.native.docops", fromlist=["x"]).paragraphs(ed))
     check("fields show their names", "«AddressBlock»" in text and "«GreetingLine»" in text and "«Amount»" in text, text)
     check("merge fields found", set(MM.merge_masters(win)) == {"Amount"}, MM.merge_masters(win))
 
     # ---- preview
     win.act_merge_preview(); yield 0.2
-    text = "\n".join(t for _p, t, _l in __import__("folio.native.docops", fromlist=["x"]).paragraphs(ed))
+    text = "\n".join(t for _p, t, _l in __import__("bpss_writer.native.docops", fromlist=["x"]).paragraphs(ed))
     check("Preview Results: record 1", "Ann Smith" in text and "1 Main St" in text and "Boston, MA 02101" in text
           and "Dear Ann Smith," in text and "You owe 250" in text and "Please pay now." in text and "Letter 1" in text, text)
     win.merge_go("next"); yield 0.2
-    text = "\n".join(t for _p, t, _l in __import__("folio.native.docops", fromlist=["x"]).paragraphs(ed))
+    text = "\n".join(t for _p, t, _l in __import__("bpss_writer.native.docops", fromlist=["x"]).paragraphs(ed))
     check("Next Record", "Bob Jones" in text and "You owe 40" in text and "No hurry." in text and "Letter 2" in text, text)
     k = MM.find_recipient(win, "austin")
     check("Find Recipient", k == 2)
     win.act_merge_preview(); yield 0.2
-    text = "\n".join(t for _p, t, _l in __import__("folio.native.docops", fromlist=["x"]).paragraphs(ed))
+    text = "\n".join(t for _p, t, _l in __import__("bpss_writer.native.docops", fromlist=["x"]).paragraphs(ed))
     check("preview off: the names again", "«Amount»" in text and "Bob" not in text, text)
 
     # ---- saved as Word keeps it
@@ -77,7 +77,7 @@ def a():
     # ---- finish & merge
     path, n = MM.merged_document(win)
     check("Finish & Merge: one letter per included record", n == 2, n)
-    from folio.native import core
+    from bpss_writer.native import core
     out = core().Editor.open(path)
     otext = "\n".join(p for p in [r[1] for r in out.outline_paras()])
     check("the letters carry each record", "Ann Smith" in otext and "Cy Lee" in otext and "Bob" not in otext, otext[:300])
@@ -87,7 +87,7 @@ def a():
     MM.set_included(win, [True, True, True])
 
     # ---- envelope
-    MM.envelope(win, "Ann Smith\n1 Main St\nBoston, MA 02101", "Folio Inc.\n9 Road", 0, False, {}); yield 0.3
+    MM.envelope(win, "Ann Smith\n1 Main St\nBoston, MA 02101", "Acme Inc.\n9 Road", 0, False, {}); yield 0.3
     w0, h0 = ed.page_size(0)
     check("Envelopes > Add to Document: an envelope page first", w0 > h0 and abs(w0 - 684) < 3, (w0, h0))
     ed.undo(); v.after_edit()

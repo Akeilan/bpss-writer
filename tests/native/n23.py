@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.27: the References tab with the new engine: footnote settings and navigation, custom
 # table of contents, table of figures, index, table of authorities, citations, bibliography
@@ -29,7 +29,7 @@ def a():
     msgs = []
     win.dialogs.message = lambda *a, **k: msgs.append(a)
     win.dialogs.confirm = lambda *a, **k: True
-    from folio.native import refs, docops
+    from bpss_writer.native import refs, docops
     A = win.actions
 
     def para_of(text):
@@ -92,7 +92,7 @@ def a():
     check("and back to its reference", ed.story() == "body" and ed.caret_pos()[0] == p, (ed.story(), ed.caret_pos()))
 
     # Footnote and Endnote dialog: roman numerals, starting at 3, Apply
-    from folio import notes
+    from bpss_writer import notes
 
     def roman(d):
         combos = find_widget(d, lambda w: isinstance(w, Gtk.ComboBoxText))

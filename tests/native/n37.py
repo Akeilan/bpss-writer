@@ -1,7 +1,7 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
-# 2.32 (W3-02, W3-03): mail merge to e-mail through Folio Post (--send-merge), and recipients
-# from Folio Post's contacts (--list-contacts). A stand-in folio-post records what it is given.
+# 2.32 (W3-02, W3-03): mail merge to e-mail through the old mail app (--send-merge), and recipients
+# from the old mail app's contacts (--list-contacts). A stand-in folio-post records what it is given.
 import json
 import os
 import stat
@@ -37,14 +37,14 @@ def a():
     ed = E.ed
     msgs = []
     win.dialogs.message = lambda *a, **k: msgs.append(a)
-    from folio.native import mailmerge as MM
-    from folio import dlg_mail
+    from bpss_writer.native import mailmerge as MM
+    from bpss_writer import dlg_mail
     with open("/tmp/n37.csv", "w") as f:
         f.write("First Name,Last Name,E-mail Address,Amount\n"
                 "Ann,Smith,ann@example.org,250\n"
                 "Bob,Jones,,40\n"
                 "Cy,Lee,cy@example.org,900\n")
-    check("Folio Post found", MM.post_program() == BIN + "/folio-post", MM.post_program())
+    check("the old mail app found", MM.post_program() == BIN + "/folio-post", MM.post_program())
     dlg_mail.start_email(win); yield 0.4
     check("Start Mail Merge > E-mail Messages", MM.merge_type(win) == "email", MM.merge_type(win))
     MM.set_recipients(win, *MM.read_csv("/tmp/n37.csv"), path="/tmp/n37.csv")
@@ -73,7 +73,7 @@ def a():
     check("attachment: the merged document", att.endswith("Bill.docx") and "Cy" in body and "MERGEFIELD" not in body, att)
     job4, tmpd4, n4 = MM.email_messages(win, "E-mail Address", "One", "html", which="range", first=3, last=3)
     check("From/To range", n4 == 1 and json.load(open(job4))["messages"][0]["to"] == "cy@example.org")
-    # handed to Folio Post
+    # handed to the old mail app
     win.merge_mail_result = None
     dlg_mail._launch_post(win, job, tmpd, n)
     for _ in range(40):
@@ -84,10 +84,10 @@ def a():
     check("folio-post --send-merge gets the job", len(got.get("messages", [])) == 2, got.keys())
     check("result read back", (win.merge_mail_result or {}).get("sent") == 2 and not os.path.exists(tmpd), win.merge_mail_result)
     # the ribbon no longer refuses these
-    from folio import ribbon_defs
+    from bpss_writer import ribbon_defs
     src = open(ribbon_defs.__file__).read()
     check("no 'no e-mail connection' commands left", "DM.not_available(win" not in src)
-    # ---- Choose from Outlook Contacts: Folio Post's contacts
+    # ---- Choose from Outlook Contacts: the old mail app's contacts
     cs = MM.post_contacts()
     check("--list-contacts read", len(cs) == 3 and cs[0]["email"] == "ann@example.org", cs)
     orig_ask = dlg_mail.FDialog.ask
@@ -105,7 +105,7 @@ def a():
     cols, rows, inc = MM.recipients(win)
     check("contacts become the recipient list (group Team: 2)", cols == MM.CONTACT_COLUMNS and len(rows) == 2, (cols, rows))
     check("names split", rows[0]["First Name"] == "Ann" and rows[0]["Last Name"] == "Smith" and rows[1]["First Name"] == "Cy" and rows[1]["Company Name"] == "Lee & Co", rows)
-    # ---- with no mail program at all (Folio Post was discontinued): says one is needed (W5-11)
+    # ---- with no mail program at all (the old mail app was discontinued): says one is needed (W5-11)
     os.environ["PATH"] = os.environ["PATH"].replace(BIN + ":", "")
     msgs.clear()
     real_find, real_mail = MM.post_program, MM.mail_program

@@ -1,6 +1,6 @@
 import zipfile, re, json
 OUTD = '/tmp/p5out/rt'; os.makedirs(OUTD, exist_ok=True)
-PIC = os.path.join(os.environ['FOLIO_SHARE'], 'icons', 'folio-page-128.png')
+PIC = os.path.join(os.environ['BPSS_SHARE'], 'icons', 'bpss-writer-128.png')
 TAGS = ["w:tbl", "w:tc", "w:drawing", "w:pict", "w:footnoteReference", "w:endnoteReference", "w:commentReference", "w:ins", "w:del",
         "w:hyperlink", "w:bookmarkStart", "w:sdt", "w:fldChar", "w:fldSimple", "m:oMath", "w:numPr", "w:b", "w:i", "w:u",
         "w:highlight", "w:strike", "w:vertAlign", "w:txbxContent"]

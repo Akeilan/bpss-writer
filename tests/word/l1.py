@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 def styles():
     fresh(); yield 0.3
@@ -22,10 +22,10 @@ def styles():
 def colors():
     fresh(); yield 0.3
     T("colour word"); K("ctrl+shift+Left"); yield 0.4
-    from folio import ribbon_defs as RD, livepreview as LP
+    from bpss_writer import ribbon_defs as RD, livepreview as LP
     box = RD.color_palette(lambda c: None, preview=(win, lambda c: LP.char_prop(CharColor=c)))
     tw = Gtk.Window(); tw.move(1300, 100); tw.add(box); tw.show_all(); yield 1.0
-    sw = find_widget(box, lambda x: isinstance(x, Gtk.Button) and "folio-swatch" in x.get_style_context().list_classes())
+    sw = find_widget(box, lambda x: isinstance(x, Gtk.Button) and "bpss-swatch" in x.get_style_context().list_classes())
     X("mousemove", *widget_center(sw[-1])); yield 1.0
     check("hovering a colour previews it", find("word").run()["color"] not in (-1,), find("word").run()["color"])
     X("mousemove", 700, 700); yield 0.8

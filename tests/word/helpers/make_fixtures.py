@@ -1,14 +1,14 @@
-# Builds the parity suite's sample files (/tmp/wfid, /tmp/wfid2) with Folio's engine.
+# Builds the parity suite's sample files (/tmp/wfid, /tmp/wfid2) with its engine.
 # Run inside the build root: PYTHONPATH=/tmp/fw/app python3 make_fixtures.py
 import os
 import sys
 import zlib
 import struct
 
-sys.path.insert(0, os.environ.get("FOLIO_APP_DIR", "/tmp/fw/app"))
-import folio_core as core  # noqa: E402
+sys.path.insert(0, os.environ.get("BPSS_APP_DIR", "/tmp/fw/app"))
+import bpss_core as core  # noqa: E402
 
-BLANK = os.path.join(os.environ.get("FOLIO_TEMPLATES", "/tmp/fw/share/templates"), "Normal-Letter.docx")
+BLANK = os.path.join(os.environ.get("BPSS_TEMPLATES", "/tmp/fw/share/templates"), "Normal-Letter.docx")
 for d in ("/tmp/wfid", "/tmp/wfid2", "/tmp/dc"):
     os.makedirs(d, exist_ok=True)
 

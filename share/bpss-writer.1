@@ -1,0 +1,27 @@
+.TH BPSS-WRITER 1 "October 2026" "Word Processor 2" "User Commands"
+.SH NAME
+bpss-writer, bpss_writer \- ribbon word processor
+.SH SYNOPSIS
+.B bpss-writer
+[\fIFILE\fR...]
+.br
+.B bpss-writer
+\-\-reset-settings | \-\-make-default | \-\-version
+.SH DESCRIPTION
+Opens a new document, or the given files, in Word Processor. Settings, recent
+files, the Normal template and AutoRecover files live in
+\fI~/.config/bpss-writer\fR.
+.SH OPTIONS
+.TP
+.B \-\-reset-settings
+Forget settings and the customised Normal template.
+.TP
+.B \-\-make-default
+Make Word Processor the default application for .docx, .doc, .dotx and .rtf files.
+.TP
+.B \-\-version
+Print the version.
+.SH FILES
+.TP
+/usr/share/doc/bpss-writer/SHORTCUTS.txt
+Keyboard shortcut reference (also under Help in the application).

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Word Processor
+GenericName=Word Processor
+Comment=Part of the Basic Productivity Software Suite
+Exec=bpss-writer %U
+TryExec=bpss-writer
+Icon=bpss-writer
+Terminal=false
+StartupNotify=true
+StartupWMClass=bpss-writer
+Categories=Office;WordProcessor;
+Keywords=document;word;docx;doc;letter;text;writer;processor;
+MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.wordprocessingml.template;application/vnd.ms-word.document.macroEnabled.12;application/vnd.ms-word.template.macroEnabled.12;application/msword;application/rtf;text/rtf;application/vnd.oasis.opendocument.text;application/vnd.oasis.opendocument.text-template;text/plain;
+Actions=new-document;
+
+[Desktop Action new-document]
+Name=New Document
+Exec=bpss-writer

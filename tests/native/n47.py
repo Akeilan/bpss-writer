@@ -1,5 +1,5 @@
 # W5-01, W5-10, W5-12: what a crash recovers, what Undo leaves in the file, and printing.
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d)))
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d)))
 exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 import zipfile
@@ -106,7 +106,7 @@ def printing_is_not_an_edit():
     win.save_to("/tmp/n47p.docx"); yield 0.6
     check("saved", not E.ed.modified)
     win.backstage._print("__pdf__", 1, "all", "", "one-sided", True, 1) if False else None
-    from folio.native import docprops
+    from bpss_writer.native import docprops
     was = E.ed.modified
     docprops.set_core(E.ed, lastPrinted="2026-11-14T00:00:00Z")
     if not was:

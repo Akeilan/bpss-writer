@@ -1,5 +1,5 @@
 //! Page borders (w:pgBorders): lines, and art borders, the small pictures
-//! repeated around the page. The original's art is its own; Folio draws its
+//! repeated around the page. The original's art is its own; the app draws its
 //! own pictures of the same subjects (apples, hearts, stars, trees...), in
 //! the same sizes and places, so pages keep their look and layout.
 

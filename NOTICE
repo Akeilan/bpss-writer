@@ -1,0 +1,30 @@
+Word Processor (bpss-writer), part of the Basic Productivity Software Suite
+Copyright (c) 2026 BPSS contributors. MIT License; see LICENSE.
+
+Third-party material shipped in the package
+-------------------------------------------
+- Ribbon icons drawn from the Colibre icon theme of LibreOffice 24.2, recoloured when loaded.
+  Mozilla Public License 2.0; the artwork is also available under CC BY-SA 4.0.
+  /usr/share/bpss-writer/iconset/colibre_svg.zip
+- STIX Two Math font (equations). SIL Open Font License 1.1.
+  /usr/share/bpss-writer/fonts/STIX2Math.otf
+- AutoCorrect replacement lists (acor_en-*.dat) from LibreOffice. Mozilla Public License 2.0.
+  /usr/share/bpss-writer/autocorr/
+- Ink Equation shape features derived from the Hershey vector fonts (U.S. National Bureau of
+  Standards). Public domain.
+
+Rust crates compiled into the document engine (bpss_core.so)
+------------------------------------------------------------
+About 150 crates from crates.io, each under one or more of: MIT, Apache-2.0 (some with the
+LLVM exception), BSD-2-Clause, BSD-3-Clause, Zlib, Unlicense, Unicode-3.0, 0BSD. Among them:
+pyo3 (MIT or Apache-2.0), cairo-rs and glib (MIT), freetype-rs (MIT), rustybuzz (MIT),
+fontdb (MIT), image (MIT or Apache-2.0), zip (MIT), quick-xml (MIT), geo (MIT or Apache-2.0).
+`cargo deny --all-features check licenses` in core/ checks them against deny.toml.
+
+Used at run time, installed by the system (not shipped)
+-------------------------------------------------------
+- Python 3, GTK 3, Poppler, librsvg, fontconfig, FreeType, cairo (system libraries).
+- PyGObject (LGPL-2.1+), pycairo (LGPL-2.1 / MPL-1.1), pyenchant (LGPL-2.1+), Pillow (HPND).
+- python3-speechd (GPL-2.0+), recommended, for Read Aloud.
+- Liberation, Carlito and Caladea fonts (SIL OFL 1.1), metric-compatible stand-ins for the
+  common office fonts.

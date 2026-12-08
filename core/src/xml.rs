@@ -1,7 +1,7 @@
 //! A small XML DOM that keeps everything it reads.
 //!
-//! The document model of Folio is the .docx XML itself: whatever Word wrote
-//! is kept, including the parts Folio doesn't understand, so saving never
+//! The document model is the .docx XML itself: whatever Word wrote
+//! is kept, including the parts the app doesn't understand, so saving never
 //! loses anything. Nodes live in an arena and are addressed by `NodeId`.
 
 use quick_xml::events::{BytesStart, Event};

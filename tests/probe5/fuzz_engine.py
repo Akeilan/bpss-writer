@@ -1,7 +1,7 @@
 # Headless: random editing against the engine. No panics, saves that reopen, undo back to the start.
 import sys, random, zipfile, io, traceback, time, os, re
 sys.path.insert(0, "/tmp/p5/app")
-import folio_core as core
+import bpss_core as core
 import xml.dom.minidom as md
 SEED0 = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 RUNS = int(sys.argv[2]) if len(sys.argv) > 2 else 40

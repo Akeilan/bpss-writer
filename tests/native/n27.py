@@ -1,8 +1,8 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.29 (review, developer, insert): Lock Tracking and Restrict Editing as Word keeps them,
 # Mark as Final, properties, Show Markup > Formatting, content controls, accessibility,
-# charts, SmartArt, Horizontal Line, Signature Line
+# charts, Diagram, Horizontal Line, Signature Line
 import base64
 import re
 import zipfile
@@ -14,7 +14,7 @@ def part(path, name):
 
 
 def text_of(ed):
-    from folio.native import docops
+    from bpss_writer.native import docops
     return "\n".join(t for _p, t, _l in docops.paragraphs(ed))
 
 
@@ -28,8 +28,8 @@ def a():
     win.dialogs.confirm = lambda *a, **k: True
     pw = {"v": ["secret", "secret"]}
     win.dialogs.ask_password = lambda *a, **k: pw["v"].pop(0) if pw["v"] else None
-    from folio import review
-    from folio.native import protect
+    from bpss_writer import review
+    from bpss_writer.native import protect
 
     # ---- Word's password hash (the documented example)
     check("Word's legacy password key", protect.legacy_key("Example") == 0x64CEED7E, hex(protect.legacy_key("Example")))
@@ -55,7 +55,7 @@ def a():
     ed.set_track_changes(False)
 
     # ---- restrict editing: read only
-    from folio.review import RestrictPane
+    from bpss_writer.review import RestrictPane
     win.show_pane(RestrictPane); yield 0.3
     pane = win.panes.get(RestrictPane) if hasattr(win, "panes") and isinstance(win.panes, dict) else None
     pane = pane or [p for p in getattr(win, "panes", {}).values() if isinstance(p, RestrictPane)][0]
@@ -70,13 +70,13 @@ def a():
     win.hide_pane(pane)
 
     # ---- mark as final, properties
-    from folio import docprotect
+    from bpss_writer import docprotect
     win.save_to("/tmp/n27p.docx") if False else None
     docprotect._set_final(win.docmodel, True)
     check("Mark as Final", docprotect.is_final(win.docmodel))
     docprotect._set_final(win.docmodel, False)
     check("Unmark as Final", not docprotect.is_final(win.docmodel))
-    from folio import modelapi as docapi
+    from bpss_writer import modelapi as docapi
     docapi.set_doc_property(win.docmodel, "title", "Quarterly Report")
     docapi.set_doc_property(win.docmodel, "keywords", "sales, q3")
     props = docapi.doc_properties(win.docmodel)
@@ -95,8 +95,8 @@ def a():
     ed.accept_reject_all(True); v.after_edit()
 
     # ---- content controls
-    from folio import contentcontrols as CC
-    from folio.native import controls as NCC
+    from bpss_writer import contentcontrols as CC
+    from bpss_writer.native import controls as NCC
     ed.move_caret("doc_end", False); ed.type_text("\nName: ")
     CC.insert(win, "plain"); yield 0.2
     cid = ed.control_at_caret()
@@ -143,7 +143,7 @@ def a():
     check("Placeholder Text style", 'w:styleId="PlaceholderText"' in st)
     core = part("/tmp/n27a.docx", "docProps/core.xml")
     check("properties saved in docProps/core.xml", "Quarterly Report" in core and "<cp:revision>" in core, core[:400])
-    from folio.native import core as C
+    from bpss_writer.native import core as C
     re2 = C().Editor.open("/tmp/n27a.docx")
     ccs = re2.content_controls()
     check("controls read back", len(ccs) >= 4 and any(c[2] == "Ann Lee" for c in ccs), [c[2] for c in ccs])
@@ -151,12 +151,12 @@ def a():
     # ---- accessibility
     issues = ed.accessibility_issues()
     check("Check Accessibility: the title is set", not [i for i in issues if i[0] == "Missing document title"], issues)
-    from folio.accessibility import AccessibilityPane
+    from bpss_writer.accessibility import AccessibilityPane
     win.show_pane(AccessibilityPane); yield 0.4
     check("the Accessibility pane opens", True)
 
     # ---- charts
-    from folio.native import charts as NC
+    from bpss_writer.native import charts as NC
     ed.move_caret("doc_end", False); ed.type_text("\n")
     ref = NC.insert(win, 0); yield 0.4
     check("Insert Chart", ref is not None and ed.selected_chart() == ref.part)
@@ -191,10 +191,10 @@ def a():
     check("a Word chart reads in", cm["data"]["cols"] == ["Series 1", "Series 2", "Series 3"] and cm["type"] in (0, 2), (cm["type"], cm["data"]["cols"]))
 
     # ---- smartart
-    from folio.native import smartart as NS
+    from bpss_writer.native import smartart as NS
     ed.move_caret("doc_end", False)
     name = NS.insert(win, "process", ["Plan", "Build", "Ship"]); yield 0.4
-    check("Insert SmartArt", name is not None and NS.selected(win) == name, name)
+    check("Insert Diagram", name is not None and NS.selected(win) == name, name)
     check("its shapes, each with its text", "Build" in (ed.selected_drawing_xml() or "") and
           (ed.selected_drawing_xml() or "").count("<wps:wsp>") >= 5)
     NS.change_layout(win, name, "cycle"); yield 0.3
@@ -203,7 +203,7 @@ def a():
     ed.select_nodes(*ed.caret_pos(), *ed.caret_pos())
 
     # ---- horizontal line, signature line, delete all comments
-    from folio import bordermenu, insertextras
+    from bpss_writer import bordermenu, insertextras
     ed.move_caret("doc_end", False); ed.type_text("\nAbove the line")
     n0 = len(text_of(ed).split("\n"))
     bordermenu.horizontal_line(win); yield 0.2

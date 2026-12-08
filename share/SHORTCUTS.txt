@@ -1,4 +1,4 @@
-FOLIO WRITER — KEYBOARD SHORTCUTS
+WORD PROCESSOR — KEYBOARD SHORTCUTS
 ==================================
 
 Everything below works out of the box. Shortcuts not listed (arrows,
@@ -125,5 +125,5 @@ NAVIGATION
   F9                   Update fields
 
 COMMAND LINE
-  folio-page --reset-settings   re-apply the default look and shortcuts
-  folio-page --make-default     open .docx/.doc/.rtf/.odt files with Folio
+  bpss-writer --reset-settings   re-apply the default look and shortcuts
+  bpss-writer --make-default     open .docx/.doc/.rtf/.odt files with Word Processor

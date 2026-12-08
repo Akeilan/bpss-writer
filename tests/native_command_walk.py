@@ -1,4 +1,4 @@
-# Run inside Folio Page with FOLIO_ENGINE=native (FOLIO_TEST_SCRIPT): presses every ribbon
+# Run inside Word Processor with BPSS_ENGINE=native (BPSS_TEST_SCRIPT): presses every ribbon
 # control and menu item and writes /tmp/fw_walk.txt: tab, label, action(s), result —
 # OK, NOT_YET (the new engine refused it), ERROR (an exception), SKIP.
 # Picture Format / Shape Format / table tabs run with such an object selected.
@@ -55,7 +55,7 @@ MODEL = {"n": 0, "what": set()}
 eng = win.engine
 eng.__dict__.pop("model", None)
 type(eng).model = property(lambda self: (MODEL.__setitem__("n", MODEL["n"] + 1), None)[1])
-from folio.native import uno_model as _um  # noqa: E402
+from bpss_writer.native import uno_model as _um  # noqa: E402
 _ga = _um.NativeModel.__getattr__
 
 
@@ -118,7 +118,7 @@ def items_of(tabs=None, exclude=()):
             out.append((tab, name_of(c), run))
         m = getattr(c, "menu", None)
         if callable(m) and not isinstance(m, Gtk.Widget):
-            # galleries built when opened (Cover Page, WordArt...): their items as lists
+            # galleries built when opened (Cover Page, Text Art...): their items as lists
             fn_m = getattr(c, "menu_fn", None) or m
             try:
                 got = fn_m()
@@ -206,12 +206,12 @@ def walk(items, setup=None):
 ed = win.engine.ed
 win.engine.command(".uno:InsertText", {"Text": "Hello world. Second sentence here.\nAnother paragraph of text."})
 pump(0.3)
-OBJ = ("Picture Format", "Shape Format", "Table Design", "Table Layout", "Chart Design", "SmartArt Design",
+OBJ = ("Picture Format", "Shape Format", "Table Design", "Table Layout", "Chart Design", "Diagram Design",
        "Equation", "Header & Footer", "Background Removal")
 walk(items_of(exclude=OBJ))
 
 # a picture, selected
-pic = os.path.join(os.environ.get("FOLIO_SHARE", "/usr/share/folio-page"), "icons", "folio-page-128.png")
+pic = os.path.join(os.environ.get("BPSS_SHARE", "/usr/share/bpss-writer"), "icons", "bpss-writer-128.png")
 
 
 PICPOS = {}

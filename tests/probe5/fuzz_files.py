@@ -1,7 +1,7 @@
 # Damaged and odd files: the engine must open them or refuse cleanly. Never panic, never hang.
 import sys, random, zipfile, io, os, time, signal
 sys.path.insert(0, "/tmp/p5/app")
-import folio_core as core
+import bpss_core as core
 BASES = ["/tmp/corpus/styles.docx", "/tmp/corpus/tables.docx", "/tmp/corpus/lists.docx", "/tmp/corpus/sections.docx", "/tmp/corpus/pictures.docx", "/tmp/corpus/61745.docx", "/tmp/corpus/breaks.docx"]
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 300
 class Hang(Exception): pass

@@ -1,6 +1,6 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
-from folio.native import mailmerge as MM
+from bpss_writer.native import mailmerge as MM
 def merge():
     fresh(); yield 0.3
     import csv
@@ -39,7 +39,7 @@ def navpane():
     for h in ("Alpha", "Beta", "Gamma"):
         T(h); K("ctrl+alt+1"); K("Return"); T("Body " + h); K("Return")
     yield 0.6
-    from folio.panes import NavigationPane
+    from bpss_writer.panes import NavigationPane
     win.toggle_navigation_pane(); yield 1.0
     p = win.panes.get(NavigationPane)
     p.stack.set_visible_child_name("headings"); p.refresh_headings(); yield 0.6

@@ -7,9 +7,9 @@ rc=0
 for t in dark colour; do
   TH=$(python3 tests/themecheck.py $t)
   if [ "$APP" = installed ]; then
-    DISPLAY=${DISPLAY:-:99} GTK_THEME=$TH FOLIO_ENGINE=native FOLIO_TEST_SCRIPT=$PWD/tests/theme_audit.py UI_OUT=/tmp/theme_$t timeout 900 folio-page >/tmp/theme_$t.out 2>&1
+    DISPLAY=${DISPLAY:-:99} GTK_THEME=$TH BPSS_ENGINE=native BPSS_TEST_SCRIPT=$PWD/tests/theme_audit.py UI_OUT=/tmp/theme_$t timeout 900 bpss-writer >/tmp/theme_$t.out 2>&1
   else
-    DISPLAY=${DISPLAY:-:99} GTK_THEME=$TH FOLIO_ENGINE=native FOLIO_SHARE="$FW"/share FOLIO_TEST_SCRIPT="$FW"/tests/theme_audit.py UI_OUT=/tmp/theme_$t PYTHONPATH=app timeout 900 ${PYRUN:-python3} -m folio >/tmp/theme_$t.out 2>&1
+    DISPLAY=${DISPLAY:-:99} GTK_THEME=$TH BPSS_ENGINE=native BPSS_SHARE="$FW"/share BPSS_TEST_SCRIPT="$FW"/tests/theme_audit.py UI_OUT=/tmp/theme_$t PYTHONPATH=app timeout 900 ${PYRUN:-python3} -m bpss_writer >/tmp/theme_$t.out 2>&1
   fi
   r=$?
   echo "theme $t rc=$r $(grep -c '^FAIL' /tmp/theme_$t.out) problems; $(grep 'checked:' /tmp/theme_$t.out)"

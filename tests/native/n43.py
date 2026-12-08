@@ -1,6 +1,6 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
-# 2.32 (W3-04): what used to go through the old engine, on Folio's own engine: formula
+# 2.32 (W3-04): what used to go through the old engine, on its own engine: formula
 # fields, Link to Previous / section navigation, page number format with chapter numbers,
 # collapsed headings, Compare, the Document Inspector, the compatibility checker, paste
 # link, reviewers shown, track change marks, custom dictionaries, Draw Table, quick tables
@@ -37,7 +37,7 @@ def a():
     for t in ("Item", "Cost", "Pens", "2.50", "Paper", "4", "Total"):
         ed.type_text(t)
         ed.cell_step(False)
-    from folio.native import tables as NT
+    from bpss_writer.native import tables as NT
     check("default formula", NT._default_formula(ed) == "=SUM(ABOVE)", NT._default_formula(ed))
     ed.insert_field_now('=SUM(ABOVE) \\# "0.00"')
     v.after_edit(); yield 0.3
@@ -52,9 +52,9 @@ def a():
     ed.set_table_cell_margins(72, 72, 144, 144)
     check("cell margins set", ed.table_cell_margins() == (72, 72, 144, 144) and "w:tblCellMar" in xml(ed))
     # ---------------------------------------------------------------- convert to text
-    import folio.native.tables as T
+    import bpss_writer.native.tables as T
     orig_ask = T.__dict__.get("FDialog")
-    from folio import widgets
+    from bpss_writer import widgets
     real = widgets.FDialog.ask
     widgets.FDialog.ask = lambda self: -5
     try:
@@ -65,7 +65,7 @@ def a():
     b = body(ed)
     check("table to text", not [k for k, _n, _t in ed.body_blocks() if k == "t"] and any("Pens\t2.50" in p for p in b), b)
     # ---------------------------------------------------------------- quick tables
-    from folio import insertmore
+    from bpss_writer import insertmore
     ed.select_all(); ed.delete(True, False)
     insertmore.quick_table(win, "Tabular List"); yield 0.3
     cells = [ed.para_text_of(p) for row in ed.table_cells(0) for c in row for p in c]
@@ -73,7 +73,7 @@ def a():
     ed.select_all(); ed.table_command("delete_table"); ed.select_all(); ed.delete(True, False)
     v.after_edit(); yield 0.2
     # ---------------------------------------------------------------- headings: folds, chapters
-    from folio.native import lists as NL
+    from bpss_writer.native import lists as NL
     ids = {n: s for s, n in ed.paragraph_styles()}
     ed.type_text("Intro\nText one\nText two\nMethods\nText three")
     for h in ("Intro", "Methods"):
@@ -118,7 +118,7 @@ def a():
     # ---------------------------------------------------------------- inspector / compat
     c = ed.inspect_counts()
     check("inspector counts", c.get("hf", 0) >= 1, c)
-    from folio import inspector, compat
+    from bpss_writer import inspector, compat
     found, msg = inspector.inspect(win, "hf")
     check("inspector finds headers", found, msg)
     inspector.remove(win, "hf")
@@ -137,7 +137,7 @@ def a():
     check("hidden reviewer", True)
     win.change_bars.hidden_authors = set()
     win.change_bars.refresh()
-    from folio import trackoptions
+    from bpss_writer import trackoptions
     win.app.settings["track_options"] = {"ins_mark": 4, "del_mark": 0}
     trackoptions.apply(win)
     v.queue_draw(); yield 0.2
@@ -153,7 +153,7 @@ def a():
     ed.save("/tmp/n43_rev.docx")
     ed.select_all(); ed.delete(True, False)
     ed.type_text("The quick brown fox.\nJumps over the dog.")
-    from folio.native import compare
+    from bpss_writer.native import compare
     n = compare.compare(win, "/tmp/n43_rev.docx", "Reviewer")
     v.after_edit(); yield 0.3
     ch = ed.changes()
@@ -162,7 +162,7 @@ def a():
     ed.accept_reject_all(True, None)
     check("accepting gives the revised text", body(ed)[:3] == ["The quick red fox.", "Jumps over the lazy dog.", "A new line."], body(ed))
     # ---------------------------------------------------------------- custom dictionaries
-    from folio.native import spell
+    from bpss_writer.native import spell
     path = os.path.join(os.path.expanduser(spell.DICT_DIR), "N43TEST.dic")
     spell.write_words(path, ["Zorbuxle"])
     sp = v.speller

@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 def items(c):
     m = getattr(c, "menu", None)
@@ -51,7 +51,7 @@ WANT = {
  ("Insert", "Text Box"): ["Simple Text Box", "Draw Text Box", "Save Selection to Text Box Gallery"],
  ("Insert", "Screenshot"): ["Screen Clipping"],
  ("Insert", "Object"): ["Object", "Text from File"],
- ("Mailings", "Start Mail Merge"): ["Letters", "E-mail Messages", "Envelopes", "Labels", "Directory", "Normal Word Document", "Step-by-Step Mail Merge Wizard"],
+ ("Mailings", "Start Mail Merge"): ["Letters", "E-mail Messages", "Envelopes", "Labels", "Directory", "Normal Document", "Step-by-Step Mail Merge Wizard"],
  ("Mailings", "Select Recipients"): ["Type a New List", "Use an Existing List", "Choose from Contacts"],
  ("Mailings", "Finish & Merge"): ["Edit Individual Documents", "Print Documents", "Send Email Messages"],
  ("Design", "Paragraph Spacing"): ["No Paragraph Space", "Compact", "Tight", "Open", "Relaxed", "Double", "Custom Paragraph Spacing"],

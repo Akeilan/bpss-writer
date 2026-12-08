@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ["FOLIO_WRITER_TESTS"]; exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ["BPSS_WRITER_TESTS"]; exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read()); exec(open("/tmp/p5/probes/ph.py").read())
 import sys
 ERRS = []; MSG = []
@@ -11,7 +11,7 @@ WANT = ["Bullets > ◦  Open bullet", "Paragraph Spacing > Open", "Rules > Merge
         "First Record", "Previous Record", "Next Record", "Last Record", "Print Layout", "Macros (Alt+F8) > View Macros", "Macros (Alt+F8) > Record Macro...",
         "Help (F1)", "Read Aloud (Ctrl+Alt+Space)", "Cover Page > Save Selection to Cover Page Gallery...", "Quick Parts > Save Selection to Quick Part Gallery...",
         "Header > Save Selection to Header Gallery...", "Text Box > Save Selection to Text Box Gallery...", "New Window", "Outline", "Close Outline View",
-        "Immersive Reader", "Close Immersive Reader", "Read Mode", "Web Layout", "Draft", "Side to Side", "Focus"]
+        "Focus Reader", "Close Focus Reader", "Read Mode", "Web Layout", "Draft", "Side to Side", "Focus"]
 def a():
     yield 0.5
     focus(); fresh(); T("Alpha beta gamma.\nSecond paragraph here.\nThird."); yield 0.3

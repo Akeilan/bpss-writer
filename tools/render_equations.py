@@ -9,7 +9,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "app"))
 sys.path.append("/usr/lib/libreoffice/program")
-from folio.eqn import galleries as G, unicodemath as U
+from bpss_writer.eqn import galleries as G, unicodemath as U
 import uno
 from com.sun.star.beans import PropertyValue
 

@@ -1,8 +1,8 @@
 //! Render pages to PNG: png <docx> <outdir> [scale] [first] [last]
-use folio_core::document::Document;
-use folio_core::fonts::FontCache;
-use folio_core::paginate::layout_document;
-use folio_core::render::{render_page_image, Overlay, Renderer};
+use bpss_core::document::Document;
+use bpss_core::fonts::FontCache;
+use bpss_core::paginate::layout_document;
+use bpss_core::render::{render_page_image, Overlay, Renderer};
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();

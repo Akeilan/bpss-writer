@@ -8,11 +8,11 @@ Home	Line and Paragraph Spacing > Line Spacing Options...	UI	-	-	0.11	FDialog:Pa
 Home	Borders > Borders and Shading...	UI	-	-	0.16	FDialog:Borders and Shading	
 Home	Paragraph Settings	UI	-	-	0.11	FDialog:Paragraph	
 Insert	Add a Table > Insert Table...	CHANGED	ok	ok	0.09	FDialog:Insert Table	
-Insert	Add a Table > Convert Text to Table...	ERROR	-	-	0.08	FDialog:Convert Text to Table	102, in text_to_table |     vc.setString("") |   File "/tmp/p5/probes/p11_legacy.py", line 17, in ga |     return g(self, k) |   File "/tmp/p5/app/folio/native/uno_props.py", line 197, in __getattr__ |     raise AttributeError(k) | AttributeError: setString | 
+Insert	Add a Table > Convert Text to Table...	ERROR	-	-	0.08	FDialog:Convert Text to Table	102, in text_to_table |     vc.setString("") |   File "/tmp/p5/probes/p11_legacy.py", line 17, in ga |     return g(self, k) |   File "/tmp/p5/app/bpss_writer/native/uno_props.py", line 197, in __getattr__ |     raise AttributeError(k) | AttributeError: setString | 
 Insert	Pictures	UI	-	-	0.11	FileChooserDialog:Insert Picture	
 Insert	Icons	UI	-	-	0.31	FDialog:Insert Icons	
 Insert	3D Models > This Device...	UI	-	-	0.11	FileChooserDialog:Insert 3D Model	
-Insert	SmartArt	CHANGED	BROKEN(steps=1)	-	0.11	FDialog:Choose a SmartArt Graphic	
+Insert	Diagram	CHANGED	BROKEN(steps=1)	-	0.11	FDialog:Choose a Diagram	
 Insert	Chart	CHANGED	BROKEN(steps=1)	-	0.11	FDialog:Insert Chart	
 Insert	Insert Link (Ctrl+K)	UI	-	-	0.13	FDialog:Insert Hyperlink	
 Insert	Bookmark	UI	-	-	0.11	FDialog:Bookmark	
@@ -69,6 +69,6 @@ Review	Show Markup > Specific People...	UI	-	-	0.11	FDialog:Specific People
 Review	Tracking Settings	UI	-	-	0.12	FDialog:Track Changes Options	
 View	Zoom	UI	-	-	0.11	FDialog:Zoom	
 View	View Side by Side	UI	-	-	0.10	FDialog:Compare Side by Side	
-Help	About	UI	-	-	0.12	FDialog:About Folio Page	
+Help	About	UI	-	-	0.12	FDialog:About Word Processor	
 Outlining	Insert a document as a subdocument	UI	-	-	0.11	FileChooserDialog:Insert Subdocument	
 DONE 920
