@@ -1,0 +1,6 @@
+#!/bin/sh
+# Word Processor launcher
+export BPSS_SHARE=/usr/share/bpss-writer
+PYTHONPATH=/usr/lib/bpss-writer${PYTHONPATH:+:$PYTHONPATH}
+export PYTHONPATH
+exec "${BPSS_PYTHON:-/usr/bin/python3}" -m bpss_writer "$@"

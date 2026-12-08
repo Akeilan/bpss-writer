@@ -1,11 +1,12 @@
 [package]
-name = "folio_core"
+name = "bpss_core"
 version = "0.1.0"
 edition = "2021"
-description = "Folio Page document engine: .docx model, Word-compatible layout, rendering and editing"
+license = "MIT"
+description = "Word Processor document engine: .docx model, Word-compatible layout, rendering and editing"
 
 [lib]
-name = "folio_core"
+name = "bpss_core"
 crate-type = ["cdylib", "rlib"]
 
 [features]

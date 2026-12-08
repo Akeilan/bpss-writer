@@ -701,7 +701,7 @@ Layout	Margins > Narrow  (0.5" all sides)	('margins', (1270, 1270, 1270, 1270))	
 Layout	Margins > Moderate  (Top 1", Bottom 1", Left 0.75", Right 0.75")	('margins', (2540, 2540, 1905, 1905))	CHANGED
 Layout	Margins > Wide  (Top 1", Bottom 1", Left 2", Right 2")	('margins', (2540, 2540, 5080, 5080))	CHANGED
 Layout	Margins > Mirrored  (Top 1", Bottom 1", Inside 1.25", Outside 1")	('margins', 'mirrored')	CHANGED
-Layout	Margins > Office 2003 Default  (Top 1", Bottom 1", Left 1.25", Right 1.25")	('margins', (2540, 2540, 3175, 3175))	CHANGED
+Layout	Margins > Moderately Wide  (Top 1", Bottom 1", Left 1.25", Right 1.25")	('margins', (2540, 2540, 3175, 3175))	CHANGED
 Layout	Margins > Custom Margins...	page-setup	UI
 Layout	Orientation > Portrait	('orientation', False)	SAME
 Layout	Orientation > Landscape	('orientation', True)	CHANGED
@@ -798,7 +798,7 @@ Mailings	Start Mail Merge > Envelopes...		UI
 Mailings	Start Mail Merge > Labels...		UI
 Mailings	Start Mail Merge > E-mail Messages		CHANGED
 Mailings	Start Mail Merge > Directory		CHANGED
-Mailings	Start Mail Merge > Normal Word Document		CHANGED
+Mailings	Start Mail Merge > Normal Document		CHANGED
 Mailings	Start Mail Merge > Step-by-Step Mail Merge Wizard...		UI
 Mailings	Select Recipients > Type a New List...		UI
 Mailings	Select Recipients > Use an Existing List...		UI

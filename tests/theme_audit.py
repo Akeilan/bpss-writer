@@ -1,5 +1,5 @@
-# X2-01: run inside Folio Page (FOLIO_TEST_SCRIPT, native engine) started under
-# GTK_THEME=Adwaita:dark or FolioTestColour (tools/run_theme_audit.sh). Every ribbon tab,
+# X2-01: run inside Word Processor (BPSS_TEST_SCRIPT, native engine) started under
+# GTK_THEME=Adwaita:dark or BpssTestColour (tools/run_theme_audit.sh). Every ribbon tab,
 # the File view, the panes, a comment balloon, every dialog and menu a ribbon command opens
 # keep the app's own colours; text stays readable.
 import os
@@ -7,7 +7,7 @@ import sys
 import time
 import traceback
 
-sys.path.insert(0, os.path.dirname(os.environ["FOLIO_TEST_SCRIPT"]))
+sys.path.insert(0, os.path.dirname(os.environ["BPSS_TEST_SCRIPT"]))
 import themecheck  # noqa: E402
 from gi.repository import Gtk  # noqa: E402
 
@@ -64,7 +64,7 @@ def main():
     win.backstage.close()
     pump()
     # ---- panes and a comment balloon
-    from folio import panes as P
+    from bpss_writer import panes as P
     for cls in (P.NavigationPane, P.StylesPane, P.ClipboardPane, P.ThesaurusPane):
         try:
             win.show_pane(cls, "left" if cls is P.NavigationPane else "right")
@@ -147,7 +147,7 @@ def main():
             continue
         tab = getattr(c, "tab_name", "")
         if tab in ("Picture Format", "Shape Format", "Table Design", "Table Layout", "Chart Design",
-                   "SmartArt Design", "Equation", "Header & Footer", "Background Removal"):
+                   "Diagram Design", "Equation", "Header & Footer", "Background Removal"):
             continue
         try:
             ed.mark_saved()

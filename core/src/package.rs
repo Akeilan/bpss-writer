@@ -1,4 +1,4 @@
-//! The .docx package: a zip of parts. Parts Folio never touches are written
+//! The .docx package: a zip of parts. Parts the app never touches are written
 //! back byte for byte; XML parts are parsed when first needed.
 
 use crate::xml::{XmlDoc, XmlError};
@@ -334,7 +334,7 @@ impl Package {
         let data = self.write()?;
         // write next to the file, then replace it: a failed save never
         // leaves a half-written document
-        let tmp = format!("{}.folio-tmp", path);
+        let tmp = format!("{}.bpss-tmp", path);
         std::fs::write(&tmp, &data)?;
         std::fs::rename(&tmp, path)?;
         Ok(())

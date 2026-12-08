@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 def fmt():
     fresh(); yield 0.3
@@ -28,7 +28,7 @@ def hf():
     check("header from top (20 mm = 1134 twips)", abs(hd - 1134) < 12, hd)
     labs = [_clean(getattr(c, "label", "") or "") or (getattr(c, "tooltip_text", "") or "") for c in win.ribbon.controls if getattr(c, "tab_name", "") == "Header & Footer"]
     check("Insert Alignment Tab button", "Insert Alignment Tab" in labs, labs)
-    from folio import hfedit
+    from bpss_writer import hfedit
     GLib.idle_add(lambda: (hfedit.alignment_tab_dialog(win), False)[1]); yield 1.0
     check("Alignment Tab dialog", bool(dlg("Alignment Tab")))
     respond("Alignment Tab"); yield 0.8

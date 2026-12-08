@@ -1,25 +1,48 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: folio-page
-Source: personal build
+Upstream-Name: bpss-writer
+Upstream-Contact: BPSS contributors
 
 Files: *
 Copyright: 2026 BPSS contributors
-License: MPL-2.0
- Folio Page's own code (interface, dialogs, keyboard handling, equation
- editor) is original work. It displays and edits documents through the
- LibreOfficeKit document engine of the installed LibreOffice packages and
- uses the Colibre icon theme shipped with them (both MPL-2.0).
- .
- On Debian systems the full text of the Mozilla Public License 2.0 can be
- found in /usr/share/common-licenses/MPL-2.0.
+License: MIT
 
-Files: share/inkmath/templates.json
+Files: usr/share/bpss-writer/iconset/colibre_svg.zip
+Copyright: The Document Foundation and contributors (Colibre icon theme, LibreOffice 24.2)
+License: MPL-2.0 or CC-BY-SA-4.0
+ On Debian systems the full text of the Mozilla Public License 2.0 can be found in
+ /usr/share/common-licenses/MPL-2.0.
+
+Files: usr/share/bpss-writer/autocorr/*
+Copyright: The Document Foundation and contributors (LibreOffice AutoCorrect lists)
+License: MPL-2.0
+
+Files: usr/share/bpss-writer/fonts/STIX2Math.otf
+Copyright: 2001-2021 The STIX Fonts Project Authors
+License: OFL-1.1 (see /usr/share/doc/bpss-writer/STIX-OFL.txt)
+
+Files: usr/share/bpss-writer/inkmath/templates.json
 Copyright: Dr. A. V. Hershey (Hershey vector fonts, U.S. National Bureau of Standards)
 License: public-domain
- Shape features for Ink Equation, derived from the Hershey vector fonts, which
- are in the public domain. They were read with the Hershey-Fonts Python
- package (MIT, Copyright 2020 apshu), which is not shipped.
 
-Files: usr/share/folio-page/fonts/STIX2Math.otf
-Copyright: 2001-2021 The STIX Fonts Project Authors
-License: OFL-1.1 (see /usr/share/doc/folio-page/STIX-OFL.txt)
+Files: usr/lib/bpss-writer/bpss_core.so
+Copyright: BPSS contributors, and the authors of the Rust crates listed in NOTICE
+License: MIT
+ Compiled together with crates under MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, Zlib,
+ Unlicense, Unicode-3.0 and 0BSD licences; see /usr/share/doc/bpss-writer/NOTICE.
+
+License: MIT
+ Permission is hereby granted, free of charge, to any person obtaining a copy of this
+ software and associated documentation files (the "Software"), to deal in the Software
+ without restriction, including without limitation the rights to use, copy, modify, merge,
+ publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+ to whom the Software is furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all copies or
+ substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+ INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+ PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+ FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+ DEALINGS IN THE SOFTWARE.

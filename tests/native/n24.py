@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.28: pictures and shapes with the new engine: several selected, align, distribute,
 # group / ungroup / regroup, Move with Text / Fix Position, crop (handles, dialog, ratio,
@@ -37,7 +37,7 @@ def a():
     msgs = []
     win.dialogs.message = lambda *a, **k: msgs.append(a)
     win.dialogs.confirm = lambda *a, **k: True
-    from folio.native import arrange as AR
+    from bpss_writer.native import arrange as AR
     from PIL import Image
 
     ed.type_text("Some text to wrap around the pictures and shapes. " * 12)
@@ -48,7 +48,7 @@ def a():
     ImageDraw.Draw(img).ellipse((150, 50, 450, 350), fill=(200, 30, 30))
     img.save("/tmp/n24.png")
     ed.move_caret("doc_start", False)
-    from folio.native import objects
+    from bpss_writer.native import objects
     objects.insert_picture_path(win, "/tmp/n24.png"); yield 0.3
     pic = ed.selected_objects()[0][0]
     ed.object_set_wrap("square"); v.after_edit()
@@ -193,7 +193,7 @@ def a():
         rbs = [w for w in find_widget(d, lambda w: isinstance(w, Gtk.RadioButton))]
         rbs[-1].set_active(True)
     answer("Compress Pictures", tweak=comp)
-    import folio.native.arrange as PT_
+    import bpss_writer.native.arrange as PT_
     PT_.compress_dialog(win); yield 0.9
     im = Image.open(io.BytesIO(bytes(ed.object_image()[0])))
     check("Compress Pictures resamples", im.width < 600, (im.size, n0, len(ed.object_image()[0])))
@@ -270,7 +270,7 @@ def a():
     win.text_linker.break_link(); yield 0.2
     check("Break Link", ink(0, 302, 602, 146, 56) <= before + 5 and win.text_linker.state() == "link")
 
-    # ---- WordArt transform
+    # ---- Text Art transform
     ed.select_object_nodes([tb1])
     flat = ink(0, 80, 600, 150, 40)
     win.wordart_transform("fontwork-arch-up-curve"); yield 0.3

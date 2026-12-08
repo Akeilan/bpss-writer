@@ -1,5 +1,5 @@
 # Open every corpus file; compare page count and words against LibreOffice's rendering of the same file.
-import os as _o; TESTS = _o.environ["FOLIO_WRITER_TESTS"]; exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ["BPSS_WRITER_TESTS"]; exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read()); exec(open("/tmp/p5/probes/ph.py").read())
 import subprocess, glob, collections, sys
 C = "/tmp/corpus"

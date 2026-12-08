@@ -1,9 +1,9 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
-# 2.31: every ribbon icon is Folio's own artwork (W2-06): an own SVG or the drawn set in wicons.py
+# 2.31: every ribbon icon is its own artwork (W2-06): an own SVG or the drawn set in wicons.py
 import os
-from folio import icons as I
-from folio import wicons
+from bpss_writer import icons as I
+from bpss_writer import wicons
 
 
 def names():
@@ -30,7 +30,7 @@ def a():
     ns = names()
     check("ribbon has icons", len(ns) > 150, len(ns))
     missing = sorted(n for n in ns if not own(n))
-    check("every ribbon icon is Folio's own", not missing, missing)
+    check("every ribbon icon is its own", not missing, missing)
     bad = []
     for n in sorted(wicons.ICONS):
         for size in (16, 32):

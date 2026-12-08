@@ -54,7 +54,7 @@ def label(s):
 
 
 def main(base, n_files=1500, seed=1):
-    from folio import inkmath
+    from bpss_writer import inkmath
     files = sorted(glob.glob(os.path.join(base, "**", "*.inkml"), recursive=True))
     files = [f for f in files if "/TestINKMLGT/" in f] or files
     random.Random(seed).shuffle(files)

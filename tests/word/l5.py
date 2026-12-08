@@ -1,6 +1,6 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
-from folio.native import refs as NR
+from bpss_writer.native import refs as NR
 def idx_text(kind):
     """(field code, result text) of the first table of contents / figures / index."""
     for _d, code, result in fields():
@@ -40,7 +40,7 @@ def toc():
         if "Show page numbers" in (w.get_label() or ""): w.set_active(False)
     respond("Table of Contents"); yield 1.0
     # "Do you want to replace the selected table of contents?" - Yes
-    respond("Folio Page", Gtk.ResponseType.YES)
+    respond("Word Processor", Gtk.ResponseType.YES)
     yield 1.5
     check("one TOC only", len(NR._toc_fields(win)) == 1, NR._toc_fields(win))
     x, t = idx_text("TOC")

@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 H = TESTS + "/word/helpers/"
 procs = []
@@ -30,7 +30,7 @@ def b_after_own_copy():
     K("End"); yield 0.2
     xclip_set("Newer outside copy"); yield 0.8
     focus(); K("ctrl+v"); yield 1.2
-    check("after copying in Folio, paste takes a newer outside copy", "Newer outside copy" in text(), repr(text()))
+    check("after copying in this app, paste takes a newer outside copy", "Newer outside copy" in text(), repr(text()))
     kill()
 def b2_own_copy_still_works():
     fresh(); yield 0.3
@@ -67,7 +67,7 @@ def e_copy_out():
         if p.poll() is not None: break
         yield 0.1
     out = p.stdout.read().decode() if p.poll() is not None else "<timeout>"
-    check("text copied in Folio pastes in another app", out.strip() == "Copy me out", repr(out))
+    check("text copied in this app pastes in another app", out.strip() == "Copy me out", repr(out))
     p = xclip_get("text/html")
     for i in range(50):
         if p.poll() is not None: break

@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.26: page setup, borders and shading, HTML paste, spelling as you type, Editor pane,
 # thesaurus, language, select similar, selection pane, list commands, text from file
@@ -22,7 +22,7 @@ def a():
     check("the new engine is the default", getattr(E, "native", False))
 
     # ---- Page Setup
-    from folio.native import pagesetup as NP
+    from bpss_writer.native import pagesetup as NP
     info = NP.read(win)
     check("page setup reads the section", info["width"] > 20000 and info["top"] > 2000, info)
     v2 = dict(info, top=3810, bottom=3810, left=3175, right=3175, landscape=True, valign="CENTER",
@@ -41,8 +41,8 @@ def a():
     v.after_edit(); yield 0.3
 
     # ---- Borders and Shading (paragraph box + shading)
-    from folio.native import borders
-    from folio import bordersdlg
+    from bpss_writer.native import borders
+    from bpss_writer import bordersdlg
     ed.move_caret("doc_start", False); v.after_move()
 
     class D:
@@ -54,7 +54,7 @@ def a():
     d.borders.touched = True
     d.borders.radios["shadow"].set_active(True)
     d.page = bordersdlg.BorderPage(win2, True, ["Whole document"], set(), {"setting": "none", "sides": set()})
-    from folio.widgets import color_button, combo
+    from bpss_writer.widgets import color_button, combo
     d.fill = color_button(0xFFFF99)
     d.pstyle = combo([n for n, _v in bordersdlg.PATTERNS], 0)
     d.pcolor = color_button(-1)
@@ -85,7 +85,7 @@ def a():
     check("with underlines under them", len(rects) >= 2 and all(r[2] > 0 for r in rects), rects[:3])
     hit = sp.at(0, rects[0][0] + 1, rects[0][1] + 1)
     check("a word found under the pointer", hit is not None and hit[3] in ("Teh", "jumpd"), hit)
-    from folio.native import spell
+    from bpss_writer.native import spell
     items = [it[0] for it in spell.menu_items(win, hit) if it]
     check("the menu offers suggestions, the closest first", items[:1] == ["The"], items)
     # Ignore All
@@ -101,7 +101,7 @@ def a():
     check("Ignore All drops it", hit[3] not in words, words)
 
     # ---- Editor pane: next misspelling, change
-    from folio.native import docops
+    from bpss_writer.native import docops
     ed.move_caret("doc_start", False); v.after_move()
     w = docops.next_misspelling(win, False, win.ignored_words)
     check("Editor finds the next misspelling", w == "jumpd" and ed.selected_text() == "jumpd", (w, ed.selected_text()))
@@ -110,7 +110,7 @@ def a():
     g = docops.next_grammar(win, False, set())
     check("grammar check runs", g is None or isinstance(g[0], str), g)
     win.run("spelling"); yield 0.5
-    from folio.panes import EditorPane
+    from bpss_writer.panes import EditorPane
     pane = win.panes.get(EditorPane)
     check("Spelling & Grammar opens the Editor pane", pane is not None and pane.get_parent() is not None)
 
@@ -120,7 +120,7 @@ def a():
     win.run("thesaurus"); yield 0.4
 
     # ---- Language
-    from folio.native import proofing
+    from bpss_writer.native import proofing
     ed.move_caret("doc_start", False); ed.move_caret("end", True); v.after_move()
     proofing.set_language(win, "fr", "FR"); yield 0.2
     check("language set on the text", ed.state()["lang"] == "fr-FR", ed.state()["lang"])
@@ -172,14 +172,14 @@ def a():
     ed.move_caret("doc_end", False); ed.move_caret("up", False); v.after_move()
     info = ed.list_info()
     check("numbered list made", info is not None and not info[2] and info[3].startswith("3"), info)
-    from folio import lists
+    from bpss_writer import lists
     lists.restart_at(win.dialogs.model, 1); yield 0.3
     info = ed.list_info()
     check("Restart at 1", info is not None and info[3].startswith("1"), info)
     lists.continue_numbering(win.dialogs.model); yield 0.3
     info = ed.list_info()
     check("Continue Numbering", info is not None and info[3].startswith("3"), info)
-    from folio.native import lists as NL
+    from bpss_writer.native import lists as NL
     NL.apply_numbering_value(win, True, False, 7); yield 0.3
     info = ed.list_info()
     check("Set Numbering Value", info is not None and info[3].startswith("7"), info)
@@ -208,14 +208,14 @@ def a():
     pic = "/tmp/n22pic.png"
     pb.savev(pic, "png", [], [])
     ed.move_caret("doc_end", False); ed.type_text("\n")
-    from folio.native import objects
+    from bpss_writer.native import objects
     objects.insert_picture_path(win, pic); yield 0.3
     ed.deselect_object()
     ed.insert_shape("rect", 0, 300, 300, 80, 50, "Rectangle", False); v.after_edit(); yield 0.2
     lst = ed.objects_list()
     check("objects listed", len(lst) == 2 and {k for _n, _m, k, _v in lst} == {"Picture", "Shape"}, lst)
     win.run("selection-pane"); yield 0.4
-    from folio.native.selection import NativeSelectionPane
+    from bpss_writer.native.selection import NativeSelectionPane
     sp2 = win.panes.get(NativeSelectionPane)
     check("Selection pane shows them", sp2 is not None and len(sp2.store) == 2)
     node = lst[0][0]
@@ -228,7 +228,7 @@ def a():
     ed.deselect_object()
 
     # ---- text from file
-    from folio.native import insertfile
+    from bpss_writer.native import insertfile
     ed.move_caret("doc_end", False); ed.type_text("\n")
     insertfile.insert(win, "/tmp/n22a.docx"); yield 0.4
     check("Text from File brings a document in", docops.document_text(win).count("quick brown fox") >= 2)

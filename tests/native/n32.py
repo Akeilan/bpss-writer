@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.31: dragging a heading in the Navigation pane moves its section (W2-05)
 from gi.repository import Gtk
@@ -29,7 +29,7 @@ def a():
         win.run(("style", "Normal")); T(text + "\n"); yield 0.2
     yield 0.5
     check("document", body(ed)[:6] == ["Alpha", "Alpha text", "Beta", "Beta text", "Gamma", "Gamma text"], body(ed))
-    from folio.panes import NavigationPane
+    from bpss_writer.panes import NavigationPane
     win.toggle_navigation_pane()
     yield 1.0
     nav = win.panes.get(NavigationPane)

@@ -1,10 +1,10 @@
-use folio_core::package::Package;
-use folio_core::xml::XmlDoc;
+use bpss_core::package::Package;
+use bpss_core::xml::XmlDoc;
 
 /// Every XML part survives open -> parse -> save unchanged in meaning.
 #[test]
 fn corpus_roundtrip() {
-    let dir = std::env::var("FOLIO_CORPUS").unwrap_or_else(|_| "/home/claude/corpus/poi/test-data/document".into());
+    let dir = std::env::var("BPSS_CORPUS").unwrap_or_else(|_| "/home/claude/corpus/poi/test-data/document".into());
     let Ok(rd) = std::fs::read_dir(&dir) else { return };
     let mut n = 0;
     let mut bad = Vec::new();

@@ -11,7 +11,7 @@ import struct
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "app"))
-from folio.native import docxbuild as B  # noqa: E402
+from bpss_writer.native import docxbuild as B  # noqa: E402
 
 
 def png(w, h, rgb):
@@ -33,7 +33,7 @@ d.lists.append([{"fmt": "bullet", "text": "•", "ind": 720 * (i + 1), "hang": 3
 d.lists.append([{"fmt": "decimal", "text": "%%%d." % (i + 1), "ind": 720 * (i + 1), "hang": 360} for i in range(9)])
 d.nums += [(0, False), (1, False)]
 s = B.section()
-s["headers"]["default"] = [B.para("Folio header", "Header")]
+s["headers"]["default"] = [B.para("Test header", "Header")]
 s["footers"]["default"] = [{"style": "Footer", "ppr": {"align": "center"}, "rpr": {},
                             "runs": [{"t": "text", "text": "Page ", "rpr": {}}, {"t": "field", "instr": "PAGE", "result": "1"}]}]
 bl = s["blocks"]

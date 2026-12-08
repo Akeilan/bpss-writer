@@ -1,4 +1,4 @@
-# Word-parity helpers over Folio's own engine (exec'd by wc.py). The scenarios read the
+# Word-parity helpers over its own engine (exec'd by wc.py). The scenarios read the
 # document the way Writer itself does: paragraphs are engine nodes, positions are
 # (node, offset), formatting is the engine's run_values()/para_values().
 ED = E.ed

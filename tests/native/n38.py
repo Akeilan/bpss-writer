@@ -1,6 +1,6 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
-# 2.32 (W3-01): Rich Text Format opened and saved by Folio itself, with no LibreOffice
+# 2.32 (W3-01): Rich Text Format opened and saved by the app itself, with no LibreOffice
 import os
 import shutil
 import subprocess
@@ -68,7 +68,7 @@ def a():
     check_sample("opened")
     check("no converter run on open", not CALLS, CALLS)
     shot("n38_rtf"); yield 0.2
-    # ---- edit and Save: the .rtf is written by Folio
+    # ---- edit and Save: the .rtf is written by the app
     ed = E.ed
     ed.move_caret("doc_start", False)
     ed.type_text("Edited ")

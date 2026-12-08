@@ -1,41 +1,47 @@
-# Folio Page
+# Word Processor
 
-A word processor with a ribbon, for Zorin OS and Ubuntu. Part of Folio Studio. It was called
-Folio Writer until 2.31; the old name still installs this one.
+A word processor with a ribbon, for Zorin OS and Linux Mint. Part of the Basic Productivity
+Software Suite (BPSS). The package and command are `bpss-writer`.
 
-`.docx` is its own format: Page reads and writes it directly, with its own engine, and does not
-go through another office suite. It also reads and writes `.doc` (Word 97-2003), `.rtf`, `.odt`,
-`.txt` and `.html`, and saves PDF.
+`.docx` is its own format: it reads and writes it directly with its own engine and does not go
+through another office suite. It also reads and writes `.doc` (Word 97-2003 format), `.rtf`,
+`.odt`, `.txt` and `.html`, and saves PDF.
+
+## What's new in 2.41
+
+- New name: **Word Processor** (`bpss-writer`). The first start copies your settings, templates,
+  Quick Parts, sources and dictionaries from the old settings folder, which is left as it was.
+  File-type defaults made for the old name move to the new one, and the old commands still work.
+- Documents saved before the rename keep their master-document and mail-merge links.
 
 ## What it does
 
-- **The Word ribbon**, with KeyTips (press Alt), ScreenTips, a File view, and the usual keyboard
+- **Ribbon**, with KeyTips (press Alt), ScreenTips, a File view and the usual keyboard
   shortcuts. Light and dark themes of its own, whatever the desktop is set to.
 - **Writing**: styles, lists, tables (nested too), columns, sections, headers and footers,
   footnotes and endnotes, bookmarks, cross-references, captions, an index and a table of
   contents, hyphenation, line numbers, a watermark, drop caps.
 - **Pictures and drawings**: pictures with wrapping, crop and background removal, shapes,
-  text boxes, WordArt, SmartArt, charts, icons, screenshots and screen clippings, ink.
+  text boxes, decorative text, diagrams, charts, icons, screenshots and screen clippings, ink.
 - **3D models**: a glTF model (`.glb`, `.gltf`) read and drawn here, turned from the views
-  gallery or to exact angles. It travels in the `.docx` as Word keeps one — the model itself as
-  its own part, with a picture of the view it is turned to — so Word opens it as a model again
-  and every other reader sees the picture.
-- **Equations**: typed in linear format (`a^2+b^2=c^2`) and shown professionally, as Word does.
+  gallery or to exact angles. It is saved in the `.docx` the standard way, as a model part with
+  a picture of the current view, so other word processors that read models open it as one and
+  every other reader sees the picture.
+- **Equations**: typed in linear format (`a^2+b^2=c^2`) and laid out as built-up equations.
 - **Reviewing**: track changes, comments, compare two documents, spelling and grammar as you
-  type, a thesaurus, read aloud, Immersive Reader, protection and restricted editing.
+  type, a thesaurus, read aloud, a reading view, protection and restricted editing.
 - **Version history**: every save keeps how the document stood before it, on this computer.
   File ▸ Info lists them with their dates; open one read-only, compare it with what is there
   now, or restore it. Options ▸ Save says how many to keep, or turns it off.
 - **Mail merge**: letters, labels and envelopes from a spreadsheet or a table.
 - **Developer**: content controls, macros in Python, document properties.
-- **With the rest of Folio Studio**: copy and paste with Sheet, Show and Draw; a Cork diagram
-  pasted here stays editable, and double-clicking it opens Cork.
+- **With the rest of the suite**: copy and paste with Spreadsheet, Presentations and Paint.
 
 ## Layout
 
 | Folder | What's in it |
 | --- | --- |
-| `app/folio` | the interface, in Python with GTK 3 |
+| `app/bpss_writer` | the interface, in Python with GTK 3 |
 | `core` | the document engine, in Rust (about 23,000 lines): the model, layout, and every file format |
 | `share` | templates, icons, fonts, autocorrect lists, the manual page |
 | `tests` | the test suites (see below) |
@@ -45,12 +51,17 @@ go through another office suite. It also reads and writes `.doc` (Word 97-2003),
 
 ```sh
 cd core && cargo build --release        # the engine
-./build-deb.sh out/                     # the package
-tools/run_native_tests.sh               # the engine and interface tests (n1 to n46)
-tools/run_word_tests.sh                 # Word parity: files written here, read back
+./build-deb.sh out/                     # the package, and the transitional ones for the old names
+tools/run_native_tests.sh               # the engine and interface tests
+tools/run_word_tests.sh                 # .docx parity: files written here, read back
 tools/run_theme_audit.sh                # desktop themes don't show through
-XD=97 tools/release.sh                  # everything, on the three test machines
+XD=97 tools/release.sh                  # everything, on the test machines
+cd core && cargo deny --all-features check licenses   # the engine's crate licences
 ```
 
 Needs python3-gi, GTK 3, Cairo, Poppler, python3-enchant and the Carlito, Caladea and Liberation
-fonts; see `Depends` in `build-deb.sh` for the full list.
+fonts (metric-compatible free fonts); see `Depends` in `build-deb.sh` for the full list.
+
+## Licence
+
+MIT; see `LICENSE`. Third-party material and its licences are listed in `NOTICE`.

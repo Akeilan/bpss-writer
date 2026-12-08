@@ -1,6 +1,6 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
-# K3-08: a diagram copied in Folio Cork pastes as an editable diagram; double-click opens it in
+# K3-08: a diagram copied in this app Cork pastes as an editable diagram; double-click opens it in
 # Cork and each save there updates the picture; the saved document carries it.
 import os
 import shutil
@@ -9,7 +9,7 @@ import time
 import zipfile
 
 from gi.repository import Gdk, GdkPixbuf, Gtk
-from folio import corkembed
+from bpss_writer import corkembed
 
 DATA = os.path.join(TESTS, "data")
 TMP = tempfile.mkdtemp(prefix="n46-")
@@ -27,7 +27,7 @@ def a():
     diag = open(os.path.join(DATA, "diagram.png"), "rb").read()
     cfg = os.path.join(TMP, "cfg")
     os.makedirs(cfg)
-    os.environ["FOLIO_CONFIG_DIR"] = cfg
+    os.environ["BPSS_CONFIG_DIR"] = cfg
     with open(os.path.join(cfg, "clipboard.png"), "wb") as fh:
         fh.write(diag)
     ld = GdkPixbuf.PixbufLoader.new_with_type("png")
@@ -54,7 +54,7 @@ def a():
     fake = os.path.join(TMP, "fake-cork")
     shutil.copy(os.path.join(DATA, "fake_cork.py"), fake)
     os.chmod(fake, 0o755)
-    os.environ["FOLIO_CORK"] = fake
+    os.environ["BPSS_CORK"] = fake
     if o0:
         ed.deselect_object(); v.objs.refresh()
         wx, wy = v.to_widget(o0["page"], o0["x"] + o0["w"] / 2, o0["y"] + o0["h"] / 2)
@@ -83,7 +83,7 @@ def a():
     out2 = os.path.join(TMP, "diagram.doc")
     check("saved as .doc", win.save_to(out2)); yield 0.6
     check("the .doc carries it too", corkembed.CHUNK in open(out2, "rb").read())
-    del os.environ["FOLIO_CORK"]
+    del os.environ["BPSS_CORK"]
     E.ed.mark_saved()
 
 

@@ -366,7 +366,7 @@ Insert	3D Models > Turn Right	SAME	-	-	0.09
 Insert	3D Models > Tip Up	SAME	-	-	0.08	
 Insert	3D Models > Tip Down	SAME	-	-	0.08	
 Insert	3D Models > Reset 3D Model	SAME	-	-	0.08	
-Insert	SmartArt	UI	-	-	0.10	
+Insert	Diagram	UI	-	-	0.10	
 Insert	Chart	UI	-	-	0.12	
 Insert	Screenshot > Screen Clipping	SAME	-	-	0.09	
 Insert	Insert Link (Ctrl+K)	UI	-	-	0.11	
@@ -437,15 +437,15 @@ Insert	Quick Parts > Comments	CHANGED	ok	ok	0.08
 Insert	Quick Parts > Status	CHANGED	ok	ok	0.08	
 Insert	Quick Parts > Field...	UI	-	-	0.08	
 Insert	Quick Parts > Building Blocks Organizer...	UI	-	-	0.08	
-Insert	WordArt > Fill: Black, Text color 1; Outline: White	CHANGED	ok	ok	0.09	
-Insert	WordArt > Fill: Blue, Accent color 5; Outline: White	CHANGED	ok	ok	0.09	
-Insert	WordArt > Fill: Green, Accent color 6; Outline	CHANGED	ok	ok	0.09	
-Insert	WordArt > Fill: Gray, Accent color 3; Sharp Bevel	CHANGED	ok	ok	0.09	
-Insert	WordArt > Fill: Gold, Accent color 4; Soft Bevel	CHANGED	ok	ok	0.09	
-Insert	WordArt > Fill: White; Outline: Blue, Accent color 1; Shadow	CHANGED	ok	ok	0.09	
-Insert	WordArt > Fill: Orange, Accent color 2; Outline: Orange	CHANGED	ok	ok	0.09	
-Insert	WordArt > Fill: Blue, Accent color 1; Shadow	CHANGED	ok	ok	0.09	
-Insert	WordArt > Fill: Black, Text color 1; Shadow	CHANGED	ok	ok	0.09	
+Insert	Text Art > Fill: Black, Text color 1; Outline: White	CHANGED	ok	ok	0.09	
+Insert	Text Art > Fill: Blue, Accent color 5; Outline: White	CHANGED	ok	ok	0.09	
+Insert	Text Art > Fill: Green, Accent color 6; Outline	CHANGED	ok	ok	0.09	
+Insert	Text Art > Fill: Gray, Accent color 3; Sharp Bevel	CHANGED	ok	ok	0.09	
+Insert	Text Art > Fill: Gold, Accent color 4; Soft Bevel	CHANGED	ok	ok	0.09	
+Insert	Text Art > Fill: White; Outline: Blue, Accent color 1; Shadow	CHANGED	ok	ok	0.09	
+Insert	Text Art > Fill: Orange, Accent color 2; Outline: Orange	CHANGED	ok	ok	0.09	
+Insert	Text Art > Fill: Blue, Accent color 1; Shadow	CHANGED	ok	ok	0.09	
+Insert	Text Art > Fill: Black, Text color 1; Shadow	CHANGED	ok	ok	0.09	
 Insert	Date & Time	UI	-	-	0.10	
 Insert	Field	UI	-	-	0.11	
 Insert	Drop Cap > None	SAME	-	-	0.08	
@@ -904,18 +904,18 @@ Developer	Combo Box Content Control	CHANGED	ok	ok	0.08
 Developer	Drop-Down List Content Control	CHANGED	ok	ok	0.08	
 Developer	Date Picker Content Control	CHANGED	ok	ok	0.08	
 Developer	Properties	SAME	-	-	0.08	
-Immersive Reader	Column Width > Very Narrow	SAME	-	-	0.08	
-Immersive Reader	Column Width > Narrow	SAME	-	-	0.08	
-Immersive Reader	Column Width > Moderate	SAME	-	-	0.08	
-Immersive Reader	Column Width > Wide	SAME	-	-	0.08	
-Immersive Reader	Page Color > None	SAME	-	-	0.08	
-Immersive Reader	Page Color > Sepia	SAME	-	-	0.08	
-Immersive Reader	Page Color > Inverse	SAME	-	-	0.08	
-Immersive Reader	Page Color > Light Blue	SAME	-	-	0.08	
-Immersive Reader	Page Color > Light Green	SAME	-	-	0.08	
-Immersive Reader	Page Color > Lavender	SAME	-	-	0.08	
-Immersive Reader	Page Color > Light Gray	SAME	-	-	0.08	
-Immersive Reader	Text Spacing	SAME	-	-	0.08	
-Immersive Reader	Syllables	SAME	-	-	0.08	
-Immersive Reader	Read Aloud	SAME	-	-	0.08	
+Focus Reader	Column Width > Very Narrow	SAME	-	-	0.08	
+Focus Reader	Column Width > Narrow	SAME	-	-	0.08	
+Focus Reader	Column Width > Moderate	SAME	-	-	0.08	
+Focus Reader	Column Width > Wide	SAME	-	-	0.08	
+Focus Reader	Page Color > None	SAME	-	-	0.08	
+Focus Reader	Page Color > Sepia	SAME	-	-	0.08	
+Focus Reader	Page Color > Inverse	SAME	-	-	0.08	
+Focus Reader	Page Color > Light Blue	SAME	-	-	0.08	
+Focus Reader	Page Color > Light Green	SAME	-	-	0.08	
+Focus Reader	Page Color > Lavender	SAME	-	-	0.08	
+Focus Reader	Page Color > Light Gray	SAME	-	-	0.08	
+Focus Reader	Text Spacing	SAME	-	-	0.08	
+Focus Reader	Syllables	SAME	-	-	0.08	
+Focus Reader	Read Aloud	SAME	-	-	0.08	
 DONE 920

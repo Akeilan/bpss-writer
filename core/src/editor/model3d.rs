@@ -3,7 +3,7 @@
 //! whose Choice holds am3d:model3d and whose Fallback holds the picture. Word opens it as a model
 //! that can be turned; everything else, Page included, draws the picture.
 //!
-//! Reading and turning the model itself is Python's job (app/folio/model3d.py, shared with Show);
+//! Reading and turning the model itself is Python's job (app/bpss_writer/model3d.py, shared with Show);
 //! this module is only the part, the relationships and the XML.
 
 use super::{Editor, Pos};

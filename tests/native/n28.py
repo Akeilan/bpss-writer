@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.30: the keyboard as in the original (Alt+X, F8, Alt+Shift+Up/Down, Spike, F4, Shift+F5),
 # AutoFormat As You Type (lists from "a) " to "(1) ", "---" lines, names of days, Tab
@@ -211,7 +211,7 @@ def a():
     # ---- treemap and sunburst (W-09)
     fresh(); yield 0.2
     ed = E.ed
-    from folio.native import charts
+    from bpss_writer.native import charts
     ref = charts.insert(win, charts.TREEMAP); yield 0.3
     check("a treemap goes in as a real chart", ref is not None and "chartEx" in (ref.part or ""), ref and ref.part)
     docx = os.path.join(d, "tm.docx")
@@ -229,8 +229,8 @@ def a():
     fresh(); yield 0.2
     ed = E.ed
     T("Body text"); yield 0.2
-    from folio import covers
-    from folio.native import covers as nc
+    from bpss_writer import covers
+    from bpss_writer.native import covers as nc
     covers.insert_cover(win, "Banded"); yield 0.4
     check("Cover Page goes in as Word keeps it (a Cover Pages content control)", nc.cover_id(ed) is not None, ed.content_controls())
     check("on its own page, before the text", ed.page_count() == 2 and "Body text" in body(ed)[-1], (ed.page_count(), body(ed)[-3:]))
@@ -257,7 +257,7 @@ def a():
     check("Shading on selected text shades the text", not msgs, msgs)
     win.actions.run(("page-color", 0xDDEEFF)); yield 0.2
     check("Page Color", ed.page_color() == "DDEEFF", ed.page_color())
-    from folio import filleffects
+    from bpss_writer import filleffects
     filleffects._apply_native(win, {"kind": "gradient", "c1": 0x4472C4, "c2": 0xFFFFFF, "style": 90}); yield 0.2
     check("Fill Effects: a gradient", ed.page_fill() == ("gradient", "4472C4", "FFFFFF"), ed.page_fill())
     fx = os.path.join(tempfile.mkdtemp(), "fill.docx")
@@ -267,12 +267,12 @@ def a():
     win.actions.run(("page-color", None)); yield 0.1
     check("No Color", ed.page_color() is None and ed.page_fill() is None, (ed.page_color(), ed.page_fill()))
 
-    # ---- WordArt, Text Effects, Quick Parts > Document Property
+    # ---- Text Art, Text Effects, Quick Parts > Document Property
     fresh(); yield 0.2
     ed = E.ed
     n0 = len(ed.objects_list())
     win.model_call_sync("insertextras.insert_wordart", 1); yield 0.3
-    check("WordArt goes in as a text box", len(ed.objects_list()) == n0 + 1, ed.objects_list())
+    check("Text Art goes in as a text box", len(ed.objects_list()) == n0 + 1, ed.objects_list())
     ed.deselect_object()
     if ed.story() == "textbox":
         ed.leave_textbox()
@@ -287,7 +287,7 @@ def a():
     check("Document Property inserts its field", any("AUTHOR" in f[1] for f in ed.fields_all()), ed.fields_all())
 
     # ---- Page Number in the margin, Remove Page Numbers / Header / Footer
-    from folio import pagenum
+    from bpss_writer import pagenum
     pagenum.insert(win, "margin", "right", "accent"); yield 0.3
     check("Page Margins: a number in the margin, from the header", ed.page_hf(0)[0] and not msgs, (ed.page_hf(0), msgs))
     pagenum.insert(win, "bottom", "center", "plain"); yield 0.3

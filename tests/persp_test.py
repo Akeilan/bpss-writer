@@ -4,7 +4,7 @@ import sys
 import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "app"))
-import folio_core  # noqa: E402
+import bpss_core  # noqa: E402
 import cairo  # noqa: E402
 
 FAILS = []
@@ -27,7 +27,7 @@ tpl = os.path.join(HERE, "..", "share", "templates", "Normal-Letter.docx")
 
 
 def picture_rows(prst):
-    ed = folio_core.Editor.open(tpl)
+    ed = bpss_core.Editor.open(tpl)
     ed.insert_picture(png)
     ed.object_effect("a:scene3d", '<a:scene3d><a:camera prst="%s"/><a:lightRig rig="threePt" dir="t"/></a:scene3d>' % prst)
     w, h, stride, data = ed.render_page(0, 1.0, False, False)
@@ -45,7 +45,7 @@ def picture_rows(prst):
 
 def picture_columns(prst):
     """Height of the dark picture in each pixel column of page 1."""
-    ed = folio_core.Editor.open(tpl)
+    ed = bpss_core.Editor.open(tpl)
     ed.insert_picture(png)
     if prst:
         ed.object_effect("a:scene3d", '<a:scene3d><a:camera prst="%s"/><a:lightRig rig="threePt" dir="t"/></a:scene3d>' % prst)

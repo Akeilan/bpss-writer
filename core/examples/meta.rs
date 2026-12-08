@@ -14,7 +14,7 @@ fn main() {
         }
         let mut b = Vec::new();
         e.read_to_end(&mut b).unwrap();
-        let (w, h) = folio_core::metafile::natural_size(&b).unwrap_or((200.0, 150.0));
+        let (w, h) = bpss_core::metafile::natural_size(&b).unwrap_or((200.0, 150.0));
         let k = (400.0 / w.max(h).max(1.0)).min(4.0);
         let (pw, ph) = ((w * k).max(4.0) as i32, (h * k).max(4.0) as i32);
         let surf = cairo::ImageSurface::create(cairo::Format::ARgb32, pw, ph).unwrap();
@@ -23,7 +23,7 @@ fn main() {
             cr.set_source_rgb(1.0, 1.0, 1.0);
             cr.paint().unwrap();
             let t = std::time::Instant::now();
-            let ok = folio_core::metafile::draw(&b, &cr, pw as f64, ph as f64);
+            let ok = bpss_core::metafile::draw(&b, &cr, pw as f64, ph as f64);
             eprintln!("{name}: {ok} {}x{} {}ms", pw, ph, t.elapsed().as_millis());
         }
         let doc = std::path::Path::new(&a[1]).file_stem().unwrap().to_string_lossy().to_string();

@@ -1,9 +1,9 @@
 //! First paragraph whose page differs from where the original put it
 //! (by w:lastRenderedPageBreak).
-use folio_core::document::{BlockKind, Document};
-use folio_core::fonts::FontCache;
-use folio_core::paginate::layout_document;
-use folio_core::xml::{Kind, NodeId, XmlDoc};
+use bpss_core::document::{BlockKind, Document};
+use bpss_core::fonts::FontCache;
+use bpss_core::paginate::layout_document;
+use bpss_core::xml::{Kind, NodeId, XmlDoc};
 
 fn walk(d: &XmlDoc, n: NodeId, chars: &mut usize, hits: &mut Vec<usize>) {
     for &c in d.children(n) {

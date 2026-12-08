@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.32 (W3-08): Options > Save > Embed fonts in the file; embedded fonts used when opened
 import os
@@ -6,7 +6,7 @@ import re
 import struct
 import zipfile
 
-from folio.native import embedfonts as EF
+from bpss_writer.native import embedfonts as EF
 
 MSG = []
 win.dialogs.message = lambda text, *a, **k: MSG.append(text)
@@ -46,7 +46,7 @@ def a():
     ed.set_font("DejaVu Serif")
     E.view.after_edit(); yield 0.3
     # ---- the Options dialog's Save page shows the three choices for this document
-    from folio import options
+    from bpss_writer import options
     src = open(options.__file__).read()
     check("options offer embedding", all(t in src for t in ("Embed fonts in the _file", "Embed only the _characters",
                                                             "Do not embed common _system fonts")))
@@ -94,29 +94,29 @@ def a():
     faces = EF.installed()
     base = faces.get(("dejavu serif", False, False))
     with open(base, "rb") as fh:
-        custom = renamed(fh.read(), "Folio Embed Test")
+        custom = renamed(fh.read(), "Embed Test Font")
     sample = "/tmp/n40_carries.docx"
-    from folio.native import docxbuild as B
+    from bpss_writer.native import docxbuild as B
     d = B.Doc()
     s = B.section()
     p = B.para("Text in the embedded font")
-    p["runs"][0]["rpr"] = {"font": "Folio Embed Test"}
+    p["runs"][0]["rpr"] = {"font": "Embed Test Font"}
     s["blocks"] = [p]
     d.sections = [s]
     with open(sample, "wb") as fh:
         fh.write(B.to_docx(d))
-    EF._write(sample, files(sample), {("Folio Embed Test", False, False): custom})
-    check("test font not installed", ("folio embed test", False, False) not in faces)
+    EF._write(sample, files(sample), {("Embed Test Font", False, False): custom})
+    check("test font not installed", ("bpss_writer embed test", False, False) not in faces)
     win.open_file(sample); yield 2.0
     check("carrying document opens", E.ed is not None and "Text in the embedded font" in str(
         [E.ed.para_text_of(n) for k, n, _t in E.ed.body_blocks() if k == "p"]))
-    check("its font is available this session", "Folio" in os.environ.get("FOLIO_FONT_DIRS", "") or
-          any("Folio_Embed_Test" in x for dd in os.environ.get("FOLIO_FONT_DIRS", "").split(":") if dd and os.path.isdir(dd)
-              for x in os.listdir(dd)), os.environ.get("FOLIO_FONT_DIRS"))
+    check("its font is available this session", "Embed" in os.environ.get("BPSS_FONT_DIRS", "") or
+          any("Embed_Test_Font" in x for dd in os.environ.get("BPSS_FONT_DIRS", "").split(":") if dd and os.path.isdir(dd)
+              for x in os.listdir(dd)), os.environ.get("BPSS_FONT_DIRS"))
     pdf = "/tmp/n40_carries.pdf"
     E.ed.export_pdf_opts(pdf, [], False, "", "", "", "")
     raw = open(pdf, "rb").read()
-    check("drawn with the embedded font", b"FolioEmbedTest" in raw or b"Folio Embed Test" in raw,
+    check("drawn with the embedded font", b"EmbedTestFont" in raw or b"Embed Test Font" in raw,
           re.findall(rb"/FontName\s*/([^\s/]+)", raw)[:5])
     E.ed.mark_saved()
 

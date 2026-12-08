@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 def lists():
     fresh(); yield 0.3
@@ -33,7 +33,7 @@ def styles():
     # right-click on a gallery tile
     tiles = find_widget(win.ribbon, lambda w: isinstance(w, Gtk.Button) and "Heading 1" in (w.get_tooltip_text() or ""))
     if tiles:
-        from folio import stylemodify as _sm
+        from bpss_writer import stylemodify as _sm
         _got = []
         _orig = _sm.context_menu
         _sm.context_menu = lambda *a, **k: (_got.append(_orig(*a, **k)), _got[-1])[1]
@@ -148,7 +148,7 @@ def review():
     note("block authors", c is not None)
 def insert():
     fresh(); yield 0.3
-    for lab in ("SmartArt", "Chart", "Icons", "Screenshot", "Shapes", "Cover Page", "Text Box", "WordArt", "Signature Line", "Object", "Equation", "Symbol", "Bookmark", "Cross-reference", "Quick Parts", "Drop Cap", "Date & Time", "Header", "Footer", "Comment", "Table", "Pictures", "Blank Page", "Page Break", "Link", "3D Models", "Online Video", "Add-ins"):
+    for lab in ("Diagram", "Chart", "Icons", "Screenshot", "Shapes", "Cover Page", "Text Box", "Text Art", "Signature Line", "Object", "Equation", "Symbol", "Bookmark", "Cross-reference", "Quick Parts", "Drop Cap", "Date & Time", "Header", "Footer", "Comment", "Table", "Pictures", "Blank Page", "Page Break", "Link", "3D Models", "Online Video", "Add-ins"):
         c = find_control("Insert", lab)
         if c is None:
             note("Insert tab lacks", lab)
@@ -156,7 +156,7 @@ def insert():
     note("chart dialog", [d.get_title() for d in dialogs_open()])
     shot("w9_chart")
     close_dialogs(); yield 0.4
-    rib("Insert", "SmartArt"); yield 1.5
+    rib("Insert", "Diagram"); yield 1.5
     note("smartart dialog", [d.get_title() for d in dialogs_open()])
     shot("w9_smartart")
     close_dialogs(); yield 0.4

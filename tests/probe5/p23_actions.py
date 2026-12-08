@@ -1,10 +1,10 @@
 # Every action name the ribbon, menus and keyboard table mention: does the engine route it, or refuse it?
 import os, sys, re, time, traceback
 os.environ["WALK_OUT"] = "/tmp/p5out/p23_unused.txt"
-_src = open(os.path.join(os.environ["FOLIO_WRITER_TESTS"], "native_command_walk.py")).read()
+_src = open(os.path.join(os.environ["BPSS_WRITER_TESTS"], "native_command_walk.py")).read()
 exec(_src.split("\ndef walk(")[0])
-import folio
-APP = os.path.dirname(folio.__file__)
+import bpss_writer
+APP = os.path.dirname(bpss_writer.__file__)
 names = {}
 for f in os.listdir(APP):
     if not f.endswith(".py"): continue

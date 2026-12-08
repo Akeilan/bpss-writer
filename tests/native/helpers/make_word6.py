@@ -10,7 +10,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "app"))
-from folio.native.docwrite import cfb  # noqa: E402
+from bpss_writer.native.docwrite import cfb  # noqa: E402
 
 
 def s1(op, v):

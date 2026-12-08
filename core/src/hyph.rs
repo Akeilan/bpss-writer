@@ -11,12 +11,12 @@ pub struct Patterns {
     max_len: usize,
 }
 
-const DIRS: &[&str] = &["/usr/share/folio-page/hyphen", "/usr/share/folio-writer/hyphen", "/usr/share/hyphen", "/usr/share/myspell/dicts"];
+const DIRS: &[&str] = &["/usr/share/bpss-writer/hyphen", "/usr/share/bpss-writer/hyphen", "/usr/share/hyphen", "/usr/share/myspell/dicts"];
 
 fn load(lang: &str) -> Option<Patterns> {
     let name = format!("hyph_{lang}.dic");
-    // FOLIO_HYPHEN_DIRS first (the Windows build's own folder), then the system's
-    let extra: Vec<std::path::PathBuf> = std::env::var_os("FOLIO_HYPHEN_DIRS").map(|v| std::env::split_paths(&v).collect()).unwrap_or_default();
+    // BPSS_HYPHEN_DIRS first (the Windows build's own folder), then the system's
+    let extra: Vec<std::path::PathBuf> = std::env::var_os("BPSS_HYPHEN_DIRS").map(|v| std::env::split_paths(&v).collect()).unwrap_or_default();
     let text = extra
         .iter()
         .find_map(|d| std::fs::read(d.join(&name)).ok())

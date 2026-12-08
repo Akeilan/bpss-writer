@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.30 (2): Web Page and Rich Text without a converter, formatted copy for other programs,
 # F4 repeating formatting, Ctrl+F9 field braces, deleting whole fields, Sort Text by fields,
@@ -71,7 +71,7 @@ def a():
     check("copy offers HTML to other programs", "Alpha" in out and "<b>" in out, out[:200])
 
     # ---- Navigation pane heading menu
-    from folio.panes import NavigationPane
+    from bpss_writer.panes import NavigationPane
     win.toggle_navigation_pane(); yield 0.8
     pn = win.panes.get(NavigationPane)
     pn.stack.set_visible_child_name("headings"); pn.refresh_headings(); yield 0.4
@@ -85,7 +85,7 @@ def a():
     fresh(); yield 0.2
     T("b\t2\na\t3\nc\t1"); yield 0.5
     K("ctrl+a"); yield 0.3
-    from folio import sortdlg
+    from bpss_writer import sortdlg
     sortdlg.sort_native(win, [(2, 1, True)], False, {"sep": "\t"}); yield 0.4
     check("Sort Text by a field", body(ed)[:3] == ["c\t1", "b\t2", "a\t3"], body(ed))
     K("ctrl+a"); yield 0.2
@@ -95,21 +95,21 @@ def a():
     # ---- Set Numbering Value on a selection: its first item
     fresh(); yield 0.2
     T("x\ny"); K("ctrl+a"); win.actions.do_numbering(); yield 0.5
-    from folio.native import lists as NL
+    from bpss_writer.native import lists as NL
     NL.apply_numbering_value(win, True, False, 5); yield 0.3
     labs = ed.body_labels()
     check("Set Numbering Value: 5, 6", labs[:2] == ["5.", "6."], labs)
 
     # ---- objects: equation shapes, 3-D rotation, canvas
     fresh(); yield 0.2
-    from folio import drawing
+    from bpss_writer import drawing
     kinds = [it[1] for it in drawing.SHAPE_MENU if it and it[0] != "#"]
     check("equation shapes in Shapes", all(k in kinds for k in ("math-plus", "math-equal", "math-not-equal")), kinds)
     pg = 0
     ok = ed.insert_shape(drawing.PRST["math-plus"], pg, 100, 200, 72, 72, "Plus Sign", False)
     E.view.document_changed(); E.view.objs.refresh(); yield 0.3
     check("plus sign drawn", ok and "mathPlus" in (ed.selected_drawing_xml() or ""), ok)
-    from folio.native import objects as NO
+    from bpss_writer.native import objects as NO
     NO.set_rotation(win, "perspectiveLeft"); yield 0.3
     check("3-D Rotation preset kept", "perspectiveLeft" in (ed.selected_drawing_xml() or ""))
     shot("n29_rotation")
@@ -120,7 +120,7 @@ def a():
     ed.object_delete(); E.view.after_edit(); yield 0.2
 
     # ---- mail merge wizard
-    from folio import dlg_mail
+    from bpss_writer import dlg_mail
     d = dlg_mail.wizard(win); yield 0.5
     check("Step-by-Step Mail Merge Wizard opens", d.get_visible() and "Step 1 of 6" in [w.get_text() for w in find_widget(d, lambda w: isinstance(w, Gtk.Label))])
     d.destroy(); yield 0.2
@@ -128,7 +128,7 @@ def a():
     # ---- menus with Word's items
     src = open(os.path.join(os.path.dirname(drawing.__file__), "ribbon_defs.py")).read()
     want = ["Diagonal Down Border", "Diagonal Up Border", "Save Selection to Bibliography Gallery",
-            "Just Mine", "Save Selection to Text Box Gallery", "E-mail Messages", "Normal Word Document",
+            "Just Mine", "Save Selection to Text Box Gallery", "E-mail Messages", "Normal Document",
             "Step-by-Step Mail Merge Wizard", "Choose from Contacts", "Send Email Messages", "3-D Rotation"]
     check("menu items as in the original", all(w in src for w in want), [w for w in want if w not in src])
     yield 0.3

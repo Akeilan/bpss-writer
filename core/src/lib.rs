@@ -1,4 +1,4 @@
-//! Folio Page's document engine.
+//! Word Processor's document engine.
 pub mod xml;
 pub mod package;
 pub mod fonts;

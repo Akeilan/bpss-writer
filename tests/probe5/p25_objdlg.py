@@ -2,12 +2,12 @@
 # whether Undo brings it back exactly, and whether Redo reapplies it.
 import os, sys, zipfile, hashlib, traceback, time
 os.environ["WALK_OUT"] = "/tmp/p5out/p1_walk_unused.txt"
-_src = open(os.path.join(os.environ["FOLIO_WRITER_TESTS"], "native_command_walk.py")).read()
+_src = open(os.path.join(os.environ["BPSS_WRITER_TESTS"], "native_command_walk.py")).read()
 exec(_src.split("\ndef walk(")[0])
 RES = open("/tmp/p5out/p25_objdlg.tsv", "w")
 ed = win.engine.ed
 import traceback as _tb
-from folio.native import uno_model as _um2, uno_props as _up2
+from bpss_writer.native import uno_model as _um2, uno_props as _up2
 MISS = {}
 CURL = {"l": ""}
 def _wrap(cls):
@@ -17,7 +17,7 @@ def _wrap(cls):
             return g(self, k)
         except AttributeError:
             if not k.startswith("__"):
-                fr = [f for f in _tb.extract_stack()[:-1] if "/folio/" in f.filename and "uno_" not in f.filename]
+                fr = [f for f in _tb.extract_stack()[:-1] if "/bpss_writer/" in f.filename and "uno_" not in f.filename]
                 where = "%s:%d %s" % (os.path.basename(fr[-1].filename), fr[-1].lineno, fr[-1].name) if fr else "?"
                 MISS.setdefault((cls.__name__, k, where), set()).add(CURL["l"])
             raise
@@ -93,7 +93,7 @@ def setup():
         e.type_text("Head")
     elif t == "Picture Format":
         e.move_caret("doc_end", False); e.type_text("\n")
-        e.insert_picture(os.path.join(os.environ["FOLIO_SHARE"], "icons", "folio-page-128.png"))
+        e.insert_picture(os.path.join(os.environ["BPSS_SHARE"], "icons", "bpss-writer-128.png"))
     elif t == "Shape Format":
         e.insert_shape("rect", 0, 300, 300, 100, 60, "Rectangle", False)
     elif t == "Equation":
@@ -115,7 +115,7 @@ def R_eq():
 ALL = items_of()
 TABS = ('Table Design', 'Table Layout', 'Header & Footer', 'Picture Format', 'Shape Format')
 itemsX = items_of(exclude=("Picture Format", "Shape Format", "Table Design", "Table Layout", "Chart Design",
-                          "SmartArt Design", "Equation", "Header & Footer", "Background Removal", "File"))
+                          "Diagram Design", "Equation", "Header & Footer", "Background Removal", "File"))
 SKIPX = SKIP + ("immersive", "new window", "restrict", "protect", "compare", "combine", "mail merge wizard",
                 "finish", "send e", "split", "arrange all", "switch windows", "full screen", "focus")
 n = 0

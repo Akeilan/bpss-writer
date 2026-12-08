@@ -1,5 +1,5 @@
 # Real mouse and keyboard, the way a person edits.
-import os as _o; TESTS = _o.environ["FOLIO_WRITER_TESTS"]; exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ["BPSS_WRITER_TESTS"]; exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read()); exec(open("/tmp/p5/probes/ph.py").read())
 V = win.engine.view
 def scr(word, nth=0, at=0.0, para=None):

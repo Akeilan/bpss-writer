@@ -2830,7 +2830,7 @@ fn val_named(name: &str, v: &str) -> PropEdit {
 }
 
 #[pymodule]
-fn folio_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn bpss_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyEditor>()?;
     Ok(())
 }

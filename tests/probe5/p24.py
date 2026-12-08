@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ["FOLIO_WRITER_TESTS"]; exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ["BPSS_WRITER_TESTS"]; exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read()); exec(open("/tmp/p5/probes/ph.py").read())
 MSG = []
 win.dialogs.message = lambda *a, **k: MSG.append(str(a[0])[:140] if a else "")

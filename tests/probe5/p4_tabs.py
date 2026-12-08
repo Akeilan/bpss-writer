@@ -2,7 +2,7 @@
 # whether Undo brings it back exactly, and whether Redo reapplies it.
 import os, sys, zipfile, hashlib, traceback, time
 os.environ["WALK_OUT"] = "/tmp/p5out/p1_walk_unused.txt"
-_src = open(os.path.join(os.environ["FOLIO_WRITER_TESTS"], "native_command_walk.py")).read()
+_src = open(os.path.join(os.environ["BPSS_WRITER_TESTS"], "native_command_walk.py")).read()
 exec(_src.split("\ndef walk(")[0])
 RES = open("/tmp/p5out/p4_tabs.tsv", "w")
 ed = win.engine.ed
@@ -78,7 +78,7 @@ def R_eq():
 ALL = items_of()
 TABS = ("Table Design", "Table Layout", "Header & Footer", "Equation")
 itemsX = items_of(exclude=("Picture Format", "Shape Format", "Table Design", "Table Layout", "Chart Design",
-                          "SmartArt Design", "Equation", "Header & Footer", "Background Removal", "File"))
+                          "Diagram Design", "Equation", "Header & Footer", "Background Removal", "File"))
 SKIPX = SKIP + ("immersive", "new window", "restrict", "protect", "compare", "combine", "mail merge wizard",
                 "finish", "send e", "split", "arrange all", "switch windows", "full screen", "focus")
 n = 0

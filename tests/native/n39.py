@@ -1,7 +1,7 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.32 (W3-05, W3-06): Word 6.0/95 documents opened, and Word 97-2003 .doc/.dot saved, by
-# Folio itself with no LibreOffice
+# the app itself with no LibreOffice
 import os
 import shutil
 import struct
@@ -58,7 +58,7 @@ def check_word6(where):
 
 
 def nfib(path):
-    from folio.native.docread import CFB
+    from bpss_writer.native.docread import CFB
     wd = CFB(open(path, "rb").read()).stream("WordDocument")
     return struct.unpack_from("<HHH", wd, 0), struct.unpack_from("<H", wd, 0x0A)[0]
 

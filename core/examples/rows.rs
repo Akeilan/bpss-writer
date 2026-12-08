@@ -1,9 +1,9 @@
 //! Table rows: the page the original started each row on (from
 //! w:lastRenderedPageBreak in its cells) against ours.
-use folio_core::document::{BlockKind, Document};
-use folio_core::fonts::FontCache;
-use folio_core::paginate::layout_document;
-use folio_core::xml::{Kind, NodeId, XmlDoc};
+use bpss_core::document::{BlockKind, Document};
+use bpss_core::fonts::FontCache;
+use bpss_core::paginate::layout_document;
+use bpss_core::xml::{Kind, NodeId, XmlDoc};
 
 fn count(d: &XmlDoc, n: NodeId) -> usize {
     let mut k = 0;

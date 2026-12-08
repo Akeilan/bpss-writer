@@ -1,6 +1,6 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
-# 2.29 (views): Draft, Web Layout, Outline view, Read Mode, Immersive Reader, Read Aloud,
+# 2.29 (views): Draft, Web Layout, Outline view, Read Mode, Focus Reader, Read Aloud,
 # Split, New Window
 from gi.repository import GLib, Gtk
 
@@ -32,7 +32,7 @@ def a():
     check("the view draws it edge to edge", v.continuous)
     shot("n25_draft")
     ed.type_text(" More."); v.after_edit()
-    check("typing works in Draft", "More." in "".join(t for _p, t, _l in __import__("folio.native.docops", fromlist=["x"]).paragraphs(ed)))
+    check("typing works in Draft", "More." in "".join(t for _p, t, _l in __import__("bpss_writer.native.docops", fromlist=["x"]).paragraphs(ed)))
     ed.undo(); v.after_edit()
 
     # ---- web layout
@@ -81,7 +81,7 @@ def a():
     # ---- read mode
     ed.move_caret("doc_start", False)
     A.run("read-mode"); yield 0.6
-    from folio.readmode import ReadMode
+    from bpss_writer.readmode import ReadMode
     rm = win.alt_view
     check("Read Mode", isinstance(rm, ReadMode) and len(rm.pages) == ed.page_count())
     s = rm._surface(0, 400)
@@ -94,7 +94,7 @@ def a():
     A.run("immersive-reader"); yield 0.5
     ir = win.immersive()
     text = ir.buf.get_text(ir.buf.get_start_iter(), ir.buf.get_end_iter(), False) if ir else ""
-    check("Immersive Reader shows the text", ir is not None and "Chapter One" in text and "Part A" in text)
+    check("Focus Reader shows the text", ir is not None and "Chapter One" in text and "Part A" in text)
     ir.syllables = True
     ir.load()
     text = ir.buf.get_text(ir.buf.get_start_iter(), ir.buf.get_end_iter(), False)
@@ -104,7 +104,7 @@ def a():
     win.act_close_immersive(); yield 0.2
 
     # ---- read aloud from the caret
-    from folio.native.views import DocSource
+    from bpss_writer.native.views import DocSource
     ed.move_caret("doc_start", False)
     ds = DocSource(win)
     check("Read Aloud starts at the caret", len(ds) >= 4 and ds.words(0)[0][2] in ("Chapter",), ds.words(0)[:2])

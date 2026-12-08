@@ -1,9 +1,9 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.32 (W3-09): AutoFormat the whole document; Define styles based on your formatting
 import zipfile
 
-from folio import autoformatdlg
+from bpss_writer import autoformatdlg
 
 MSG = []
 win.dialogs.message = lambda text, *a, **k: MSG.append(text)
@@ -63,7 +63,7 @@ def a():
     E.view.after_edit(); yield 0.3
     check("undo restores", '"plan"' in str(body(ed)) and style_of(ed, "Project Overview") == "Normal", body(ed)[:2])
     # ---- the dialog: AutoFormat and review, Reject All
-    import folio.autoformatdlg as AFD
+    import bpss_writer.autoformatdlg as AFD
     orig = AFD.FDialog.ask
     answers = []
 
@@ -103,7 +103,7 @@ def a():
     E.view.after_edit(); yield 0.2
     ac = getattr(win, "autocorrect", None) or getattr(E, "autocorrect", None)
     if ac is None:
-        from folio.native.autocorrect import AutoCorrect
+        from bpss_writer.native.autocorrect import AutoCorrect
         ac = AutoCorrect(win)
     ac.before_break()
     E.view.after_edit(); yield 0.2

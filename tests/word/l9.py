@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 def opendlg(fn, title, wait=1.2):
     GLib.idle_add(lambda: (fn(), False)[1])
@@ -61,7 +61,7 @@ def sort():
     models = [[r[0] for r in c.get_model()] for c in combos]
     check("sort offers fields", any("Field 2" in mm for mm in models), models)
     respond("Sort", Gtk.ResponseType.CANCEL); yield 0.5
-    from folio import sortdlg
+    from bpss_writer import sortdlg
     K("ctrl+a"); yield 0.5
     sortdlg.sort_native(win, [(2, 1, True)], False, {"sep": "\t"}); yield 0.8
     check("sorted by field 2", [p.lower() for p in para_texts()[:3]] == ["c\t1", "b\t2", "a\t3"], para_texts())
@@ -138,7 +138,7 @@ def zoom():
     note("page rects", win.engine.page_rects()[:3])
     win.dialogs.zoom_100(); yield 0.5
 def envelopes():
-    from folio import dlg_mail
+    from bpss_writer import dlg_mail
     GLib.idle_add(lambda: (dlg_mail.envelopes(win), False)[1]); yield 1.2
     d = dlg("Envelopes")
     check("Envelopes opened", bool(d))

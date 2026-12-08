@@ -1,7 +1,7 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
-# 2.31: OpenDocument text and Word 97-2003 opened by Folio itself (no converter),
-# .odt saved by Folio itself, a .doc saved as .docx, the gallery's .ott templates
+# 2.31: OpenDocument text and Word 97-2003 opened by the app itself (no converter),
+# .odt saved by the app itself, a .doc saved as .docx, the gallery's .ott templates
 import os
 import shutil
 import subprocess
@@ -40,7 +40,7 @@ def a():
     check("odt heading style", ed.headings() and "Import test" in str(ed.headings()[0]), ed.headings()[:2])
     check("no converter run on open", not CALLS, CALLS)
     shot("n30_odt"); yield 0.2
-    # ---- edit and save: the .odt is written by Folio
+    # ---- edit and save: the .odt is written by the app
     ed.move_caret("doc_start", False)
     ed.type_text("Edited ")
     E.view.after_edit(); yield 0.3
@@ -66,7 +66,7 @@ def a():
     check("doc compatibility mode", "Compatibility Mode" in win.get_title(), win.get_title())
     check("no converter run for .doc", not CALLS, CALLS)
     shot("n30_doc"); yield 0.2
-    # ---- Save on a .doc: saved in place as Word 97-2003, by Folio itself (W3-06)
+    # ---- Save on a .doc: saved in place as Word 97-2003, by the app itself (W3-06)
     import shutil as _sh
     _sh.copy(os.path.join(DATA, "sample.doc"), "/tmp/n30_copy.doc")
     win.open_file("/tmp/n30_copy.doc"); yield 2.0
@@ -84,7 +84,7 @@ def a():
     win.open_file("/tmp/n30_copy.doc"); yield 2.0
     check("saved doc reopens", "Import test" in body(E.ed), body(E.ed)[:3])
     # ---- the gallery's templates (.ott) open as new documents
-    from folio import SHARE
+    from bpss_writer import SHARE
     gal = os.path.join(SHARE, "templates", "gallery")
     otts = sorted(f for f in os.listdir(gal) if f.endswith(".ott")) if os.path.isdir(gal) else []
     for f in otts[:3]:

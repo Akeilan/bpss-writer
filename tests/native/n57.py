@@ -1,4 +1,4 @@
-import os as _o; TESTS = _o.environ.get("FOLIO_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("FOLIO_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # 2.39 (W5-04): a chart in an .odt comes in as a chart, rebuilt from its own data, rather than
 # being left out with a note. Made by hand the way LibreOffice writes one, and, where LibreOffice
@@ -91,7 +91,7 @@ def parts(ed, name):
 
 
 def models(px):
-    from folio.native import charts
+    from bpss_writer.native import charts
     return [charts.read(px[n].decode("utf-8")) for n in sorted(px) if n.startswith("word/charts/chart") and n.endswith(".xml")]
 
 
