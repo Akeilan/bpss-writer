@@ -15,6 +15,8 @@ from . import icons
 class DocWindow(Gtk.ApplicationWindow):
     def __init__(self, app, path=None, template=None):
         Gtk.ApplicationWindow.__init__(self, application=app)
+        from . import backdrop
+        backdrop.prepare_window(self)
         self.app = app
         geo = app.settings.get("window", {})
         self.set_default_size(geo.get("w", 1280), geo.get("h", 860))

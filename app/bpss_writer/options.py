@@ -6,7 +6,7 @@ from gi.repository import GLib, Gtk
 from .widgets import FDialog, combo, grid, heading
 from . import modelapi
 
-THEMES = ["Colorful", "Dark Gray", "Black", "White"]
+THEMES = ["Solarpunk Dream", "Colorful", "Dark Gray", "Black", "White"]
 
 
 class OptionsDialog:
@@ -49,9 +49,13 @@ class OptionsDialog:
         initials = Gtk.Entry(text=s.get("initials") or "".join(
             w[0] for w in self.app.user_name().split()[:3]).upper())
         initials.set_width_chars(6)
-        theme = combo(THEMES, s.get("theme", "Colorful"))
+        theme = combo(THEMES, s.get("theme", "Solarpunk Dream"))
+        # the field round the page: one setting for the whole suite (backdrop.py)
+        from . import backdrop
+        bdrow, glass_note, save_backdrop = backdrop.options_row(d)
         g.pack_start(grid([["_User name:", uname], ["_Initials:", initials],
-                           ["_Theme:", theme]]), False, False, 0)
+                           ["_Theme:", theme], ["_Backdrop:", bdrow]]), False, False, 0)
+        g.pack_start(glass_note, False, False, 0)
         g.pack_start(heading("Start up options"), False, False, 0)
         start = Gtk.CheckButton(label="Show the Start screen when this application starts")
         start.set_active(s.get("start_screen", False))
@@ -380,6 +384,7 @@ class OptionsDialog:
             s["user_name"] = uname.get_text().strip()
             s["initials"] = initials.get_text().strip()
             s["theme"] = theme.get_active_text()
+            save_backdrop()
             s["mini_toolbar"] = mini.get_active()
             s["screentips"] = tips.get_active()
             s["start_screen"] = start.get_active()

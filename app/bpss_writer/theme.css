@@ -523,3 +523,37 @@ headerbar.default-decoration button.titlebutton.close:hover { background-color: 
 .theme-white .bpss-titlebar entry.bpss-search { background: #f3f3f3; color: #262626;
   border: 1px solid #d0d0d0; }
 .theme-white .bpss-ribbon, .theme-white .bpss-tabs { background: #ffffff; }
+
+/* Solarpunk Dream (the default): the app's own colour still names the app, warmed toward the sun
+   across the title bar; a cream ribbon with a gold line under it; soft, rounded buttons. The
+   field round the page is the suite's backdrop (backdrop.py): grey, a picture or glass. */
+.theme-solarpunkdream .bpss-titlebar {
+  background-image: linear-gradient(to right, @title_bg 0%, @title_bg 45%, mix(@title_bg, #f2b950, 0.55) 100%); }
+/* the search box sits over the sunny end: it keeps the app colour behind its words */
+.theme-solarpunkdream .bpss-titlebar entry.bpss-search:not(:focus) {
+  background: alpha(@title_bg, 0.92); border-color: alpha(#ffffff, 0.35); }
+.theme-solarpunkdream .bpss-tabs { background: #f7f2e4; }
+.theme-solarpunkdream .bpss-tab:hover { background: #ebe4cd; }
+.theme-solarpunkdream .bpss-tab.active { border-bottom: 3px solid #e0a230; color: @accent; }
+.theme-solarpunkdream .bpss-ribbon {
+  background-color: #f4eedc; background-image: linear-gradient(to bottom, #f7f2e4, #efe7cf);
+  border-bottom: 2px solid mix(@accent, #e0a230, 0.5); }
+.theme-solarpunkdream .bpss-caption { color: #7a6f55; }
+.theme-solarpunkdream .bpss-sep { background: #dcd1ad; }
+.theme-solarpunkdream .bpss-btn { border-radius: 8px; }
+.theme-solarpunkdream .bpss-btn:hover { background: alpha(@accent, 0.12); border-color: alpha(@accent, 0.28); }
+.theme-solarpunkdream .bpss-btn:active { background: alpha(@accent, 0.22); }
+.theme-solarpunkdream .bpss-btn:checked, .theme-solarpunkdream .bpss-btn.checked {
+  background: alpha(@accent, 0.20); border-color: alpha(@accent, 0.45); }
+.theme-solarpunkdream .bpss-split { border-radius: 8px; }
+.theme-solarpunkdream .bpss-gallery { border-color: #dcd1ad; border-radius: 6px; }
+.theme-solarpunkdream .bpss-status {
+  background: #efe8d3; color: #3e4a3a; border-top: 2px solid mix(@accent, #e0a230, 0.5); }
+.theme-solarpunkdream .bpss-status button { color: #3e4a3a; }
+.theme-solarpunkdream .bpss-status button:hover { background: #e3dbc0; }
+.theme-solarpunkdream .bpss-minibar { border-radius: 8px; }
+
+/* Glass (any theme): the window is see-through round the page, and the window manager blurs
+   what is behind it. Everything else stays opaque. */
+window.bpss-glass, window.bpss-glass.background { background: transparent; }
+.bpss-glass .bpss-canvas, .bpss-glass .bpss-canvas viewport { background: transparent; }

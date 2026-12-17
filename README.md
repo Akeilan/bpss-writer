@@ -7,6 +7,18 @@ Software Suite (BPSS). The package and command are `bpss-writer`.
 through another office suite. It also reads and writes `.doc` (Word 97-2003 format), `.rtf`,
 `.odt`, `.txt` and `.html`, and saves PDF.
 
+## What's new in 2.42
+
+- **Solarpunk Dream**, the new look and the default: the title bar runs from the app's green
+  toward sunlight, over a warm cream ribbon with a gold line. The ribbon itself is unchanged.
+  Colorful, Dark Gray, Black and White are still in File ▸ Options ▸ General ▸ Theme.
+- **Backdrop**: the field round the page is no longer only grey. File ▸ Options ▸ General ▸
+  Backdrop: *Grey*; *Picture*, which stays put while the pages scroll over it (a river picture
+  comes with the suite; choose any other); or *Glass*, where the window is see-through round the
+  page and the desktop blurs what is behind it (with a compositor that blurs, such as Orrery or
+  KWin). It is one setting for the whole suite, kept in `~/.config/bpss/look.json`, and every
+  open app follows a change at once.
+
 ## What's new in 2.41
 
 - New name: **Word Processor** (`bpss-writer`). The first start copies your settings, templates,
@@ -17,7 +29,8 @@ through another office suite. It also reads and writes `.doc` (Word 97-2003 form
 ## What it does
 
 - **Ribbon**, with KeyTips (press Alt), ScreenTips, a File view and the usual keyboard
-  shortcuts. Light and dark themes of its own, whatever the desktop is set to.
+  shortcuts. Themes of its own, light and dark, whatever the desktop is set to, and a backdrop
+  round the page: grey, a picture or glass.
 - **Writing**: styles, lists, tables (nested too), columns, sections, headers and footers,
   footnotes and endnotes, bookmarks, cross-references, captions, an index and a table of
   contents, hyphenation, line numbers, a watermark, drop caps.
