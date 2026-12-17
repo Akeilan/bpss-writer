@@ -16,6 +16,8 @@ from gi.repository import Gdk, Gio, Gtk  # noqa: E402
 
 from . import APP_ID, APP_NAME, SHARE, VERSION  # noqa: E402
 
+DEFAULT_THEME = "Solarpunk Dream"
+
 CONFIG = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"),
                       "bpss-writer")
 
@@ -136,13 +138,13 @@ class BpssApp(Gtk.Application):
         self.apply_theme()
 
     def apply_theme(self):
-        theme = self.settings.get("theme", "Colorful")
+        theme = self.settings.get("theme", DEFAULT_THEME)
         from . import icons
         icons.set_theme(theme)
         screen = Gdk.Screen.get_default()
         for w in self.windows:
             ctx = w.get_style_context()
-            for t in ("theme-darkgray", "theme-black", "theme-white"):
+            for t in ("theme-solarpunkdream", "theme-darkgray", "theme-black", "theme-white"):
                 ctx.remove_class(t)
             if theme != "Colorful":
                 ctx.add_class("theme-" + theme.lower().replace(" ", ""))

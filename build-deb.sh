@@ -50,6 +50,7 @@ done
 for f in "$HERE"/share/equations/*.png; do
   install -Dm644 "$f" "$S/equations/$(basename "$f")"
 done
+install -Dm644 "$HERE/share/backdrops/river.jpg" "$S/backdrops/river.jpg"
 install -Dm644 "$HERE/share/inkmath/templates.json" "$S/inkmath/templates.json"
 install -Dm644 "$HERE/share/inkmath/handwriting.json" "$S/inkmath/handwriting.json"
 install -Dm644 "$HERE/share/inkmath/prior.json" "$S/inkmath/prior.json"
@@ -87,7 +88,7 @@ Section: editors
 Priority: optional
 Architecture: $ARCH
 Installed-Size: $SIZE
-Depends: python3 (>= 3.10), libc6 (>= 2.34), libcairo2, libfreetype6, python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, gir1.2-poppler-0.18, python3-enchant, python3-pil, librsvg2-common, fonts-crosextra-carlito, fonts-crosextra-caladea, fonts-liberation2 | fonts-liberation
+Depends: python3 (>= 3.10), libc6 (>= 2.35), libcairo2, libfreetype6, python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, gir1.2-poppler-0.18, python3-enchant, python3-pil, librsvg2-common, fonts-crosextra-carlito, fonts-crosextra-caladea, fonts-liberation2 | fonts-liberation
 Recommends: hunspell-en-us | hunspell-dictionary, mythes-en-us, hyphen-en-us, cups-client, xdg-utils, fonts-dejavu-extra, fonts-lmodern, python3-speechd, speech-dispatcher, espeak-ng
 Maintainer: BPSS contributors
 Description: word processor with a ribbon, .docx as its native format

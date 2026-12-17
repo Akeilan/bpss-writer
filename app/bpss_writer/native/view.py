@@ -5,6 +5,8 @@ import time
 import cairo
 from gi.repository import Gdk, GLib, GObject, Gtk
 
+from .. import backdrop
+
 PAGE_GAP = 16          # pixels between pages (and above the first)
 CARET_BLINK = 530      # ms, the desktop's usual rate
 BG = (0.902, 0.902, 0.902)
@@ -46,6 +48,7 @@ class NativeView(Gtk.DrawingArea):
         self.im.connect("commit", self._on_commit)
         self.im.connect("preedit-changed", lambda *_: self.queue_draw())
         self.connect("draw", self._draw)
+        backdrop.watch_widget(self)
         self.connect("button-press-event", self._press)
         self.connect("button-release-event", self._release)
         self.connect("motion-notify-event", self._motion)
@@ -264,8 +267,11 @@ class NativeView(Gtk.DrawingArea):
         return surf
 
     def _draw(self, widget, cr):
-        cr.set_source_rgb(*((1, 1, 1) if self.continuous else BG))
-        cr.paint()
+        if self.continuous:
+            cr.set_source_rgb(1, 1, 1)
+            cr.paint()
+        else:
+            backdrop.paint(self, cr)     # grey, a picture or glass: File > Options > General
         if self.ed is None:
             return False
         x1, y1, x2, y2 = cr.clip_extents()

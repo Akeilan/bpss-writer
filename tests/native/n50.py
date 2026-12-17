@@ -6,7 +6,7 @@ exec(open(TESTS + "/word/wc.py").read())
 from gi.repository import Gtk
 from bpss_writer import icons
 
-THEMES = ["Colorful", "Dark Gray", "Black", "White"]
+THEMES = ["Solarpunk Dream", "Colorful", "Dark Gray", "Black", "White"]
 
 def _lin(v):
     return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
@@ -89,6 +89,6 @@ def a():
             ink = pb_lum(pb)
             check("%s: ribbon icons are drawn for this chrome" % t,
                   (ink > 0.5) if dark_bg else (ink < 0.75), "ink %.2f, ribbon %.2f" % (ink, lum(rbg)))
-    win.app.settings["theme"] = "Colorful"
+    win.app.settings["theme"] = "Solarpunk Dream"
     win.app.apply_theme()
 run_scenarios(a)

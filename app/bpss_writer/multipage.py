@@ -2,6 +2,8 @@
 rendered by the engine. Click a page to edit it; Esc returns."""
 from gi.repository import Gdk, GLib, Gtk
 
+from . import backdrop
+
 
 class MultiPageView(Gtk.ScrolledWindow):
     GAP = 24
@@ -14,6 +16,7 @@ class MultiPageView(Gtk.ScrolledWindow):
         self.area = Gtk.DrawingArea()
         self.area.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
         self.area.connect("draw", self._draw)
+        backdrop.watch_widget(self.area)
         self.area.connect("button-press-event", self._click)
         self.add(self.area)
         self.cache = {}
@@ -62,8 +65,7 @@ class MultiPageView(Gtk.ScrolledWindow):
         return surf
 
     def _draw(self, area, cr):
-        cr.set_source_rgb(0.89, 0.89, 0.89)
-        cr.paint()
+        backdrop.paint(area, cr, self)
         for i, x, y, w, h, rect in self.layout:
             cr.set_source_rgba(0, 0, 0, 0.18)
             cr.rectangle(x + 2, y + 2, w, h)
