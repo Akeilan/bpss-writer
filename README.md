@@ -7,6 +7,13 @@ Software Suite (BPSS). The package and command are `bpss-writer`.
 through another office suite. It also reads and writes `.doc` (Word 97-2003 format), `.rtf`,
 `.odt`, `.txt` and `.html`, and saves PDF.
 
+## What's new in 2.43
+
+- **A sun-washed ribbon** in Solarpunk Dream: the ribbon and its tabs run from warm gold at the
+  left, through pale cream, to a pale wash of the app's green, with the gold line under it.
+- **Clearer window buttons**: minimise, maximise and close sit on soft rounded backings, so they
+  stand out over the sunny end of the title bar.
+
 ## What's new in 2.42
 
 - **Solarpunk Dream**, the new look and the default: the title bar runs from the app's green
