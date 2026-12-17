@@ -525,21 +525,28 @@ headerbar.default-decoration button.titlebutton.close:hover { background-color: 
 .theme-white .bpss-ribbon, .theme-white .bpss-tabs { background: #ffffff; }
 
 /* Solarpunk Dream (the default): the app's own colour still names the app, warmed toward the sun
-   across the title bar; a cream ribbon with a gold line under it; soft, rounded buttons. The
+   across the title bar; a sun-washed ribbon, gold at the left fading to a pale wash of the app's
+   colour, with a gold line under it; soft, rounded buttons. The
    field round the page is the suite's backdrop (backdrop.py): grey, a picture or glass. */
 .theme-solarpunkdream .bpss-titlebar {
   background-image: linear-gradient(to right, @title_bg 0%, @title_bg 45%, mix(@title_bg, #f2b950, 0.55) 100%); }
+/* the window buttons sit over the sunny end too: a soft backing and shadow keep them clear */
+.theme-solarpunkdream .bpss-titlebar button.titlebutton {
+  background: alpha(@title_bg, 0.45); -gtk-icon-shadow: 0 1px 2px alpha(#000000, 0.45);
+  border-radius: 6px; margin: 5px 1px; }
+.theme-solarpunkdream .bpss-titlebar button.titlebutton:hover { background: alpha(@title_bg, 0.75); }
+.theme-solarpunkdream .bpss-titlebar button.titlebutton.close:hover { background: #e81123; }
 /* the search box sits over the sunny end: it keeps the app colour behind its words */
 .theme-solarpunkdream .bpss-titlebar entry.bpss-search:not(:focus) {
   background: alpha(@title_bg, 0.92); border-color: alpha(#ffffff, 0.35); }
-.theme-solarpunkdream .bpss-tabs { background: #f7f2e4; }
-.theme-solarpunkdream .bpss-tab:hover { background: #ebe4cd; }
+.theme-solarpunkdream .bpss-tabs, .theme-solarpunkdream .bpss-ribbon {
+  background-color: #f1ecd0;
+  background-image: linear-gradient(to right, #f6e3a8 0%, #eef0cf 55%, mix(@accent, #ffffff, 0.84) 100%); }
+.theme-solarpunkdream .bpss-tab:hover { background: alpha(#ffffff, 0.45); }
 .theme-solarpunkdream .bpss-tab.active { border-bottom: 3px solid #e0a230; color: @accent; }
-.theme-solarpunkdream .bpss-ribbon {
-  background-color: #f4eedc; background-image: linear-gradient(to bottom, #f7f2e4, #efe7cf);
-  border-bottom: 2px solid mix(@accent, #e0a230, 0.5); }
-.theme-solarpunkdream .bpss-caption { color: #7a6f55; }
-.theme-solarpunkdream .bpss-sep { background: #dcd1ad; }
+.theme-solarpunkdream .bpss-ribbon { border-bottom: 2px solid #c98f22; }
+.theme-solarpunkdream .bpss-caption { color: #6b5f3e; }
+.theme-solarpunkdream .bpss-sep { background: #d6c58a; }
 .theme-solarpunkdream .bpss-btn { border-radius: 8px; }
 .theme-solarpunkdream .bpss-btn:hover { background: alpha(@accent, 0.12); border-color: alpha(@accent, 0.28); }
 .theme-solarpunkdream .bpss-btn:active { background: alpha(@accent, 0.22); }
