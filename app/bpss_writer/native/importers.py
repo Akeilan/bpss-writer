@@ -51,10 +51,18 @@ to_docx.dropped = {}
 
 def dropped_note(dropped):
     """What to tell the user about what a converted file lost (W5-04)."""
+    notes = []
+    fc = (dropped or {}).get("format_changes") or 0
+    if fc:
+        # SR-86: an .odt records that formatting changed, not what it was before
+        notes.append("This file has %d tracked formatting change%s. They can't be kept as tracked "
+                     "changes: the file doesn't record the formatting from before the change. The "
+                     "text shows its formatting as it is now; tracked insertions and deletions are "
+                     "kept." % (fc, "" if fc == 1 else "s"))
     n = (dropped or {}).get("objects") or 0
     if not n:
-        return None
-    return ("This file holds %d embedded object%s - a drawing or a formula made in another "
+        return "\n\n".join(notes) or None
+    return "\n\n".join(notes + ["This file holds %d embedded object%s - a drawing or a formula made in another "
             "program. %s can't show %s: the file carries only a preview picture that no "
             "program outside the one that made it can read. The rest of the document is here."
-            % (n, "" if n == 1 else "s", "Word Processor", "it" if n == 1 else "them"))
+            % (n, "" if n == 1 else "s", "Word Processor", "it" if n == 1 else "them")])

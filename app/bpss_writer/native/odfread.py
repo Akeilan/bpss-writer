@@ -700,8 +700,10 @@ class Reader:
 
     def read_changes(self, text):
         """text:tracked-changes: each text:changed-region's kind, author, date and, for a
-        deletion, the text it took out. Format changes are not carried (Writer's model has no
-        place for them from here)."""
+        deletion, the text it took out, paragraph by paragraph (more than one: paragraph marks
+        were deleted too). Format changes are counted, not carried: ODF records only that the
+        formatting changed, not what it was before, and a Word format change (w:rPrChange)
+        without the old formatting would undo to the wrong thing (SR-86); opening says so."""
         tc = text.find(q("text:tracked-changes"))
         if tc is None:
             return
@@ -732,6 +734,9 @@ class Reader:
                             if t.strip():
                                 paras.append(re.sub(r"[ \t\r\n]+", " ", t))
                     info["text"] = "\n".join(paras)
+                    info["paras"] = paras
+                elif kind == "format-change":
+                    self.doc.dropped["format_changes"] = self.doc.dropped.get("format_changes", 0) + 1
                 self.changes[cid] = info
                 break
 
@@ -744,7 +749,7 @@ class Reader:
             elif r["t"] not in ("cstart", "cend", "bmstart", "bmend"):
                 r.setdefault("rev", ("ins", self.rev_open))
 
-    def change_mark(self, el, runs=None):
+    def change_mark(self, el, runs=None, out=None):
         """text:change-start / change-end / change in a paragraph (runs) or between them."""
         info = self.changes.get(A(el, "text:change-id"))
         if info is None:
@@ -760,10 +765,23 @@ class Reader:
             self.rev_open = None
             self._no_merge = True
         elif el.tag == q("text:change") and info["kind"] == "deletion" and runs is not None:
-            if info.get("text"):
-                runs.append({"t": "text", "text": info["text"], "rpr": {}, "cstyle": None,
-                             "_ws": False, "rev": ("del", info)})
+            paras = info.get("paras") or ([info["text"]] if info.get("text") else [])
+            for i, t in enumerate(paras):
+                if i:
+                    # the deleted text ran on into another paragraph: the paragraph mark between
+                    # was deleted too (SR-86). The writer splits the paragraph here and marks the
+                    # first part's paragraph mark deleted.
+                    runs.append({"t": "parasplit", "rev": ("del", info)})
+                if t:
+                    runs.append({"t": "text", "text": t, "rpr": {}, "cstyle": None,
+                                 "_ws": False, "rev": ("del", info)})
+            if paras:
                 self._no_merge = True
+        elif el.tag == q("text:change") and info["kind"] == "deletion" and out is not None:
+            # whole paragraphs deleted between paragraphs: each with its mark deleted (SR-86)
+            for t in info.get("paras") or ([info["text"]] if info.get("text") else []):
+                r = [{"t": "text", "text": t, "rpr": {}, "cstyle": None, "_ws": False, "rev": ("del", info)}] if t else []
+                out.append({"style": None, "ppr": {}, "rpr": {}, "runs": r, "mark_rev": ("del", info)})
 
     def read_meta(self):
         m = self.meta_root
@@ -852,7 +870,7 @@ class Reader:
             elif tag == q("text:soft-page-break"):
                 continue
             elif tag in (q("text:change-start"), q("text:change-end"), q("text:change")):
-                self.change_mark(el)
+                self.change_mark(el, out=out)
             elif tag in (q("text:tracked-changes"), q("text:variable-decls"), q("text:sequence-decls"),
                          q("text:user-field-decls"), q("office:forms"), q("text:dde-connection-decls")):
                 continue
@@ -1013,10 +1031,12 @@ class Reader:
             self.rev_mark = (p["runs"], 0)
         self.inline(el, p["runs"], rpr, None, p)
         if self.rev_open is not None:
-            # an insertion running on past this paragraph: all of it from its start is inserted
+            # an insertion running on past this paragraph: all of it from its start is inserted,
+            # and so is the paragraph's mark (SR-86)
             lst, i = self.rev_mark
             self._tag_rev(p["runs"], i if lst is p["runs"] else 0)
             self.rev_mark = (None, 0)
+            p["mark_rev"] = ("ins", self.rev_open)
         # trailing collapsed space
         if p["runs"] and p["runs"][-1].get("t") == "text" and p["runs"][-1].get("_ws"):
             p["runs"][-1]["text"] = p["runs"][-1]["text"].rstrip(" ")

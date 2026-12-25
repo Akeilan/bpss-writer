@@ -191,7 +191,7 @@ def _border(side, b):
         side, kind or "single", sz, space or 0, color or "auto")
 
 
-def ppr_xml(p, style=None, mark_rpr=None, sect=None):
+def ppr_xml(p, style=None, mark_rpr=None, sect=None, mark_rev=""):
     out = []
     if style:
         out.append('<w:pStyle w:val="%s"/>' % esc(style))
@@ -250,7 +250,12 @@ def ppr_xml(p, style=None, mark_rpr=None, sect=None):
         out.append('<w:jc w:val="%s"/>' % p["align"])
     if p.get("outline") is not None:
         out.append('<w:outlineLvl w:val="%d"/>' % p["outline"])
-    if mark_rpr:
+    if mark_rev:
+        # the mark's w:ins / w:del lead its w:rPr (CT_ParaRPr)
+        rp = rpr_xml(mark_rpr or {})
+        inner = rp[len("<w:rPr>"):-len("</w:rPr>")] if rp else ""
+        out.append("<w:rPr>%s%s</w:rPr>" % (mark_rev, inner))
+    elif mark_rpr:
         out.append(rpr_xml(mark_rpr))
     if sect:
         out.append(sect)
@@ -500,15 +505,40 @@ class _Writer:
                 if is_last and last_sect:
                     out.append('<w:p>%s</w:p>' % ppr_xml({}, sect=last_sect))
                 continue
-            inner = []
-            if b.get("ppr", {}).get("colbb"):
-                # Word has no "column break before" property: it is a break at the paragraph's
-                # start (W5-04)
-                inner.append('<w:r><w:br w:type="column"/></w:r>')
-            self.runs(part, b.get("runs", []), inner)
-            out.append('<w:p>%s%s</w:p>' % (
-                ppr_xml(b.get("ppr", {}), b.get("style"), b.get("rpr"),
-                        last_sect if is_last else None), "".join(inner)))
+            # a tracked deletion that took out paragraph marks splits the paragraph there: each
+            # part before a split ends in a deleted mark; the last has the paragraph's own (SR-86)
+            pieces, cur = [], []
+            for r in b.get("runs", []):
+                if r.get("t") == "parasplit":
+                    pieces.append((cur, r.get("rev")))
+                    cur = []
+                else:
+                    cur.append(r)
+            pieces.append((cur, b.get("mark_rev")))
+            for k, (runs, mark_rev) in enumerate(pieces):
+                inner = []
+                if k == 0 and b.get("ppr", {}).get("colbb"):
+                    # Word has no "column break before" property: it is a break at the
+                    # paragraph's start (W5-04)
+                    inner.append('<w:r><w:br w:type="column"/></w:r>')
+                self.runs(part, runs, inner)
+                ppr = b.get("ppr", {})
+                if k and ppr.get("pbb"):
+                    ppr = dict(ppr, pbb=False)
+                out.append('<w:p>%s%s</w:p>' % (
+                    ppr_xml(ppr, b.get("style"), b.get("rpr"),
+                            last_sect if is_last and k == len(pieces) - 1 else None,
+                            mark_rev=self._mark_rev(mark_rev)), "".join(inner)))
+
+    def _mark_rev(self, rev):
+        """A paragraph mark's tracked change: w:ins / w:del for the mark's w:rPr."""
+        if not rev:
+            return ""
+        kind, info = rev
+        tag = "w:del" if kind == "del" else "w:ins"
+        self.rev_id += 1
+        date = ' w:date="%s"' % esc(info["date"]) if info.get("date") else ""
+        return '<%s w:id="%d" w:author="%s"%s/>' % (tag, self.rev_id, esc(info.get("author") or "Unknown"), date)
 
     def table(self, part, t, out):
         cols = t.get("cols") or []
