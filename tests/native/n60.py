@@ -100,13 +100,38 @@ def encrypted_document_not_saved_plain_unasked():
         win.save(); yield 0.3
     had = len(DP.versions(win.app, path))
     check("plain versions were kept before encrypting", had >= 1, had)
+    # Keep: the versions stay, and the document is encrypted all the same
+    asked = []
+    win.dialogs.confirm = lambda text, yes="OK", no="Cancel", title=None: (asked.append((text, yes, no)), False)[1]
     answers = ["pw-60", "pw-60"]
     win.dialogs.ask_password = lambda *a, **k: answers.pop(0) if answers else None
     MSG.clear()
     win.encrypt_dialog(); yield 0.5
+    check("asked once before deleting, naming how many", len(asked) == 1 and
+          asked[0][0].startswith("%d earlier version" % had), asked)
+    check("Delete is the default answer, Keep the other", asked and asked[0][1:] == ("Delete", "Keep"), asked)
+    check("Keep: encrypted all the same", read(path)[:8] == OLE and E.password == "pw-60")
+    check("Keep: the versions are still there", len(DP.versions(win.app, path)) == had, DP.versions(win.app, path))
+    check("Keep: nothing said about deleting", not any("deleted" in m for m in MSG), MSG)
+    # take the password off, then encrypt again and answer Delete
+    win.dialogs.ask_password = lambda title, label, allow_empty=False: "" if allow_empty else None
+    win.encrypt_dialog(); yield 0.5
+    check("password off again", read(path)[:2] == b"PK" and not E.password)
+    asked.clear()
+    win.dialogs.confirm = lambda text, yes="OK", no="Cancel", title=None: (asked.append((text, yes, no)), True)[1]
+    answers = ["pw-60", "pw-60"]
+    win.dialogs.ask_password = lambda *a, **k: answers.pop(0) if answers else None
+    MSG.clear()
+    win.encrypt_dialog(); yield 0.5
+    check("asked again", len(asked) == 1, asked)
     check("encrypted", read(path)[:8] == OLE)
-    check("the plain versions are gone", DP.versions(win.app, path) == [], DP.versions(win.app, path))
+    check("Delete: the plain versions are gone", DP.versions(win.app, path) == [], DP.versions(win.app, path))
     check("it says they were deleted", any("deleted" in m for m in MSG), MSG)
+    # no versions left: encrypting again (a new password) asks nothing
+    asked.clear()
+    answers = ["pw-60", "pw-60"]
+    win.encrypt_dialog(); yield 0.5
+    check("no versions, no question", asked == [], asked)
     # a save keeps a version again, and that one is a copy of the encrypted file
     E.ed.type_text("Three. ")
     E.view.after_edit()

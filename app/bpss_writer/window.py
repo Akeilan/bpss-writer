@@ -738,12 +738,20 @@ class DocWindow(Gtk.ApplicationWindow):
         self._after_save(ok)
         if ok and pw:
             # the versions kept so far are copies without this password (plain ones from before
-            # it was encrypted): they go, rather than leave the text readable beside the file
-            # (SR-76). Versions kept from now on are copies of the encrypted file.
+            # it was encrypted): ask whether they go (SR-76). Delete is the default; Keep leaves
+            # them and the document is encrypted all the same. Versions kept from now on are
+            # copies of the encrypted file.
             gone = 0
             try:
                 from . import docprotect
-                gone = docprotect.forget_versions(self.app, self.engine.path)
+                n = len(docprotect.versions(self.app, self.engine.path))
+                if n and d.confirm(
+                        "%d earlier version%s of this document %s kept unencrypted: anyone who can "
+                        "read your files can read %s without the password.\n\nDelete %s?" % (
+                            n, "" if n == 1 else "s", "is" if n == 1 else "are",
+                            "it" if n == 1 else "them", "it" if n == 1 else "them"),
+                        yes="Delete", no="Keep", title="Encrypt Document"):
+                    gone = docprotect.forget_versions(self.app, self.engine.path)
             except Exception as e:      # noqa: BLE001
                 print("versions:", e)
             d.message("The document is now encrypted. You'll need the password to open it." +
