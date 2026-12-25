@@ -573,9 +573,9 @@ impl Document {
         }
         // pictures nothing points at any more go with the writing (W4-04): changing a picture
         // adds a part and leaves the old one, so a document edited for a while grows a tail of
-        // pictures nobody can see
-        self.pkg.prune_media();
-        let out = self.pkg.write()?;
+        // pictures nobody can see. They are left out of what is written, not taken out of the
+        // package: undo can bring back what points at them (SR-32).
+        let out = self.pkg.write_pruned()?;
         Ok(out)
     }
 
@@ -792,17 +792,42 @@ impl Document {
 
     /// The pictures of the part node `n` is in.
     pub fn images_for(&self, n: NodeId) -> &std::collections::HashMap<String, crate::pictures::ImageData> {
+        match self.subpart_of(n) {
+            Some(i) => &self.parts[i].images,
+            None => &self.images,
+        }
+    }
+
+    /// The header, footer or notes part (index into `parts`) node `n` is in; None for the body.
+    pub fn subpart_of(&self, n: NodeId) -> Option<usize> {
         let dom = &self.dom;
         let mut top = n;
         while let Some(p) = dom.parent(top) {
             top = p;
         }
-        if top != dom.root {
-            if let Some(p) = self.parts.iter().find(|p| p.root == top) {
-                return &p.images;
-            }
+        if top == dom.root {
+            return None;
         }
-        &self.images
+        self.parts.iter().position(|p| p.root == top)
+    }
+
+    /// Relate a picture part (already in the package) from the part node `n` is in, and record
+    /// it among that part's pictures. Returns the relationship id, which only means something
+    /// inside that part: a picture put in a header must be related from the header.
+    pub fn relate_image(&mut self, n: NodeId, media: &str, bytes: &[u8]) -> String {
+        let sub = self.subpart_of(n);
+        let owner = match sub {
+            Some(i) => self.parts[i].name.clone(),
+            None => self.main.clone(),
+        };
+        let target = crate::package::Package::relative_target(&owner, media);
+        let rid = self.pkg.add_rel(&owner, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image", &target);
+        let data = crate::pictures::ImageData { part: media.to_string(), bytes: std::sync::Arc::new(bytes.to_vec()) };
+        match sub {
+            Some(i) => self.parts[i].images.insert(rid.clone(), data),
+            None => self.images.insert(rid.clone(), data),
+        };
+        rid
     }
 
     fn scan_into(&self, parent: NodeId, pending: &mut Vec<Block>, sections: &mut Vec<Section>,

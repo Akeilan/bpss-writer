@@ -12,7 +12,6 @@ const NS_A: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
 const NS_WPS: &str = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape";
 const NS_PIC: &str = "http://schemas.openxmlformats.org/drawingml/2006/picture";
 const NS_R: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-const REL_IMAGE: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image";
 
 /// Where an object is and what it is.
 #[derive(Clone, Debug)]
@@ -696,8 +695,7 @@ impl Editor {
             h *= col / w;
             w = col;
         }
-        // the part
-        let main = self.doc.main.clone();
+        // the part, related from the part the caret is in (a header's picture from the header)
         let mut n = 1;
         while self.doc.pkg.has(&format!("word/media/image{}.{}", n, ext)) {
             n += 1;
@@ -705,9 +703,7 @@ impl Editor {
         let part = format!("word/media/image{}.{}", n, ext);
         self.doc.pkg.put_raw(&part, bytes.to_vec());
         self.doc.pkg.ensure_default(ext, ctype);
-        let target = crate::package::Package::relative_target(&main, &part);
-        let rid = self.doc.pkg.add_rel(&main, REL_IMAGE, &target);
-        self.doc.images.insert(rid.clone(), crate::pictures::ImageData { part, bytes: std::sync::Arc::new(bytes.to_vec()) });
+        let rid = self.doc.relate_image(self.caret.para, &part, bytes);
         // the drawing
         let id = self.next_docpr_id();
         let base = name.rsplit('/').next().unwrap_or(name).to_string();
@@ -947,7 +943,7 @@ impl Editor {
         let dom = &self.doc.dom;
         let blip = crate::pictures::find(dom, node, "a:blip")?;
         let rid = dom.attr(blip, "r:embed")?;
-        let img = self.doc.images.get(rid)?;
+        let img = self.doc.images_for(node).get(rid)?;
         let (pw, ph, dx, dy) = image_size(&img.bytes)?;
         Some((pw as f64 * 72.0 / dx, ph as f64 * 72.0 / dy))
     }
@@ -1763,7 +1759,7 @@ impl Editor {
         let blip = crate::pictures::find(dom, node, "a:blip")
             .or_else(|| crate::pictures::find(dom, node, "am3d:blip"))?;
         let rid = dom.attr(blip, "r:embed")?;
-        let img = self.doc.images.get(rid)?;
+        let img = self.doc.images_for(node).get(rid)?;
         Some((img.bytes.to_vec(), img.part.clone()))
     }
 
@@ -1840,7 +1836,6 @@ impl Editor {
             "jpg" | "jpeg" => ("jpeg", "image/jpeg"),
             _ => ("png", "image/png"),
         };
-        let main = self.doc.main.clone();
         let mut n = 1;
         while self.doc.pkg.has(&format!("word/media/image{}.{}", n, ext)) {
             n += 1;
@@ -1848,9 +1843,7 @@ impl Editor {
         let part = format!("word/media/image{}.{}", n, ext);
         self.doc.pkg.put_raw(&part, bytes.to_vec());
         self.doc.pkg.ensure_default(ext, ctype);
-        let target = crate::package::Package::relative_target(&main, &part);
-        let rid = self.doc.pkg.add_rel(&main, REL_IMAGE, &target);
-        self.doc.images.insert(rid.clone(), crate::pictures::ImageData { part, bytes: std::sync::Arc::new(bytes.to_vec()) });
+        let rid = self.doc.relate_image(node, &part, bytes);
         self.begin();
         self.doc.dom.set_attr(blip, "r:embed", &rid);
         self.commit("Picture", false);

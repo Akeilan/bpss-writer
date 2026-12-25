@@ -331,6 +331,34 @@ impl Package {
 
     // ------------------------------------------------------------ saving
     pub fn write(&self) -> Result<Vec<u8>, PkgError> {
+        self.write_with(&Default::default(), &Default::default())
+    }
+
+    /// The package as written, without the media nothing points at any more (see prune_media),
+    /// leaving this package as it is: the dropped parts stay here, so undoing the edit that
+    /// orphaned a picture and saving again still has the picture to write.
+    pub fn write_pruned(&mut self) -> Result<Vec<u8>, PkgError> {
+        let (drop_rels, drop_parts) = self.prune_plan();
+        let mut replace: HashMap<String, Vec<u8>> = HashMap::new();
+        for (part, id) in &drop_rels {
+            let name = Self::rels_name(part);
+            if !replace.contains_key(&name) {
+                let Ok(doc) = self.xml(&name) else { continue };
+                replace.insert(name.clone(), doc.serialize().into_bytes());
+            }
+            let Ok(mut doc) = XmlDoc::parse(&replace[&name]) else { continue };
+            let gone: Vec<_> = doc.elements(doc.root)
+                .filter(|&n| doc.attr(n, "Id") == Some(id.as_str())).collect();
+            for n in gone {
+                doc.detach(n);
+            }
+            replace.insert(name, doc.serialize().into_bytes());
+        }
+        self.write_with(&drop_parts, &replace)
+    }
+
+    fn write_with(&self, skip: &std::collections::HashSet<String>, replace: &HashMap<String, Vec<u8>>)
+                  -> Result<Vec<u8>, PkgError> {
         let mut buf = Cursor::new(Vec::new());
         {
             let mut zip = zip::ZipWriter::new(&mut buf);
@@ -338,12 +366,19 @@ impl Package {
             let mut order: Vec<&Entry> = self.entries.iter().collect();
             order.sort_by_key(|e| if e.name == "[Content_Types].xml" { 0 } else { 1 });
             for e in order {
+                if skip.contains(&e.name) {
+                    continue;
+                }
                 let opts = zip::write::SimpleFileOptions::default().compression_method(if e.deflate {
                     zip::CompressionMethod::Deflated
                 } else {
                     zip::CompressionMethod::Stored
                 });
                 zip.start_file(e.name.as_str(), opts).map_err(|e| PkgError::Zip(e.to_string()))?;
+                if let Some(data) = replace.get(&e.name) {
+                    zip.write_all(data)?;
+                    continue;
+                }
                 if self.dirty.contains(&e.name) {
                     if let Some(doc) = self.xml.get(&e.name) {
                         zip.write_all(doc.serialize().as_bytes())?;
@@ -376,6 +411,25 @@ impl Package {
     /// its Id; the ids come from the relationships themselves rather than from a guess at which
     /// attributes carry them, so this does not depend on knowing every attribute in the format.
     pub fn prune_media(&mut self) -> usize {
+        let (drop_rels, drop_parts) = self.prune_plan();
+        for (part, id) in &drop_rels {
+            let name = Self::rels_name(part);
+            if let Ok(doc) = self.xml_mut(&name) {
+                let gone: Vec<_> = doc.elements(doc.root)
+                    .filter(|&n| doc.attr(n, "Id") == Some(id.as_str())).collect();
+                for n in gone {
+                    doc.detach(n);
+                }
+            }
+        }
+        for part in &drop_parts {
+            self.remove(part);
+        }
+        drop_parts.len()
+    }
+
+    /// What prune_media would drop: (relationships as (part, id), parts).
+    fn prune_plan(&mut self) -> (Vec<(String, String)>, std::collections::HashSet<String>) {
         let parts = self.part_names();
         let mut keep: std::collections::HashSet<String> = std::collections::HashSet::new();
         let mut drop_rels: Vec<(String, String)> = Vec::new();   // (part, rel id)
@@ -412,26 +466,15 @@ impl Package {
                 }
             }
         }
-        for (part, id) in &drop_rels {
-            let name = Self::rels_name(part);
-            if let Ok(doc) = self.xml_mut(&name) {
-                let gone: Vec<_> = doc.elements(doc.root)
-                    .filter(|&n| doc.attr(n, "Id") == Some(id.as_str())).collect();
-                for n in gone {
-                    doc.detach(n);
-                }
-            }
-        }
-        let mut went = 0;
+        let mut drop_parts = std::collections::HashSet::new();
         for part in parts {
             let media = part.contains("/media/") || part.starts_with("media/")
                 || Self::is_story_part(&part);
             if media && !keep.contains(&part) {
-                self.remove(&part);
-                went += 1;
+                drop_parts.insert(part);
             }
         }
-        went
+        (drop_rels, drop_parts)
     }
 
     /// A header or footer part: its own text, pointed at from the body by relationship id. Undo

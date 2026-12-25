@@ -822,3 +822,66 @@ fn copy_paste_keeps_formatting() {
     e.paste_fragment(&frag, true);
     assert!(e.all_changes().iter().any(|c| c.kind == bpss_core::editor::ChangeKind::Insert));
 }
+
+/// SR-32: saving leaves out pictures nothing points at, but only from what it writes. Delete a
+/// picture, save, undo, save again: the picture is still in the second file.
+#[test]
+fn a_picture_brought_back_by_undo_after_a_save_is_saved() {
+    use bpss_core::package::Package;
+    let mut e = blank();
+    e.type_text("Text with a picture.");
+    let p0 = e.layout.paras[0].node;
+    e.move_to(Pos { para: p0, off: 4 }, false, false);
+    assert!(e.insert_picture(&png(40, 20), "pic.png"));
+    let part = e.object_image().unwrap().1;
+    let first = Package::open(&e.doc.write().unwrap()).unwrap();
+    assert!(first.has(&part), "saved with the picture");
+    assert!(e.object_delete());
+    let second = Package::open(&e.doc.write().unwrap()).unwrap();
+    assert!(!second.has(&part), "a picture nothing shows is left out of the file");
+    e.undo();
+    assert!(e.doc.pkg.has(&part), "the package still holds it");
+    let bytes = e.doc.write().unwrap();
+    let mut third = Package::open(&bytes).unwrap();
+    assert!(third.has(&part), "the picture undo brought back is saved again");
+    let main = third.main_part().unwrap();
+    assert!(third.rels(&main).iter().any(|r| r.target.ends_with(part.rsplit('/').next().unwrap())),
+            "and its relationship with it");
+    let r = Editor::new(Document::open(&bytes).unwrap(), FontCache::new());
+    assert_eq!(r.doc.images.len(), 1, "the reopened document shows the picture");
+}
+
+/// SR-32: a picture put in a header is related from the header part, where its id is looked up.
+#[test]
+fn a_picture_in_a_header_belongs_to_the_header() {
+    use bpss_core::package::Package;
+    let mut e = open("Bug51170.docx");
+    e.edit_header_footer(Some(1), false);
+    assert!(e.insert_picture(&png(30, 30), "logo.png"));
+    let node = e.selected_object().expect("selected").node;
+    let blip = {
+        let mut stack = vec![node];
+        let mut found = None;
+        while let Some(n) = stack.pop() {
+            if e.doc.dom.is(n, "a:blip") { found = Some(n); break; }
+            stack.extend(e.doc.dom.children(n).iter().copied());
+        }
+        found.unwrap()
+    };
+    let rid = e.doc.dom.attr(blip, "r:embed").unwrap().to_string();
+    let sub = e.doc.subpart_of(node).expect("the picture is in a header part");
+    let hdr = e.doc.parts[sub].name.clone();
+    assert!(e.doc.parts[sub].images.contains_key(&rid));
+    assert!(!e.doc.images.contains_key(&rid), "not among the body's pictures");
+    assert!(e.object_image().is_some(), "the selected header picture's image is found");
+    let bytes = e.doc.write().unwrap();
+    let mut pkg = Package::open(&bytes).unwrap();
+    assert!(pkg.rels(&hdr).iter().any(|r| r.id == rid && r.kind.ends_with("/image")),
+            "the header's relationships hold the picture");
+    let main = pkg.main_part().unwrap();
+    assert!(!pkg.rels(&main).iter().any(|r| r.kind.ends_with("/image")),
+            "the body's relationships do not");
+    let r = Editor::new(Document::open(&bytes).unwrap(), FontCache::new());
+    let i = r.doc.parts.iter().position(|p| p.name == hdr).unwrap();
+    assert!(r.doc.parts[i].images.contains_key(&rid), "reopened, the header still shows it");
+}
