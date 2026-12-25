@@ -117,6 +117,11 @@ class NativeEngine(GObject.GObject):
         # set by the window: confirm_replace(path) -> True to let a master document's subdocument
         # replace a file this session didn't make or read
         self.confirm_replace = None
+        # the password the document is encrypted with (File > Info > Encrypt with Password, or a
+        # file opened with one): its saves stay encrypted with it
+        self.password = None
+        # set by the window: ask_password(file name, wrong) -> the password, or None (cancelled)
+        self.ask_password = None
         self._state_id = 0
         self.view.connect("changed", lambda *_: self._schedule_state())
         self.view.connect("selection-changed", lambda *_: self._schedule_state())
@@ -198,9 +203,42 @@ class NativeEngine(GObject.GObject):
         finally:
             shutil.rmtree(tmpd, ignore_errors=True)
 
+    def _unlock(self, path, data):
+        """The package inside a file encrypted with a password: (package bytes, password).
+        Asks for the password until it opens the file; RuntimeError when the user cancels."""
+        from . import encryption
+        wrong = False
+        while True:
+            pw = self.ask_password(os.path.basename(path), wrong) if self.ask_password else None
+            if not pw:
+                raise RuntimeError("password-cancelled")
+            try:
+                return encryption.decrypt(data, pw), pw
+            except encryption.WrongPassword:
+                wrong = True
+
     def open(self, path, on_done=None):
         self.open_error = None
+        plain_dir = None
+        password = None
+        shown_path = path
         try:
+            from . import encryption
+            data = encryption.encrypted_file(path)
+        except ImportError:
+            data = None
+        try:
+            if data is not None:
+                # a document with a password to open: read from a decrypted copy that only this
+                # user can read, gone again once the document is open
+                package, password = self._unlock(path, data)
+                plain_dir = tempfile.mkdtemp(prefix="bpss-open-")
+                path = os.path.join(plain_dir, os.path.basename(shown_path))
+                if os.path.splitext(path)[1].lower() not in (".docx", ".docm", ".dotx", ".dotm"):
+                    path += ".docx"
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(fd, "wb") as fh:
+                    fh.write(package)
             from . import importers
             if not importers.handles(path) and (
                     os.path.splitext(path)[1].lower() in (".docx", ".docm", ".dotx", ".dotm", "") or _is_zip(path)):
@@ -231,6 +269,11 @@ class NativeEngine(GObject.GObject):
                 GLib.idle_add(lambda: (on_done(False), False)[1])
             self.emit("loaded", False)
             return
+        finally:
+            if plain_dir:
+                shutil.rmtree(plain_dir, ignore_errors=True)
+        path = shown_path
+        self.password = password
         self.ed = ed
         self.path = path
         ed.set_file_name(os.path.abspath(path))
@@ -284,11 +327,14 @@ class NativeEngine(GObject.GObject):
             return False
         return self.save_as(self.path)
 
-    def save_as(self, path, fmt=None, options=None, keep=True, filter_data=None):
+    def save_as(self, path, fmt=None, options=None, keep=True, filter_data=None, password=None):
         """Write the document to `path`. keep=True: this is the document's own file from now on,
         and it is no longer modified; keep=False: a copy (AutoRecover, an export), which leaves
-        the document as it was."""
+        the document as it was. A .docx is encrypted with `password` (or "Password=..." in
+        `options`), else with the password the document already has."""
         ext = (fmt or os.path.splitext(path)[1].lstrip(".") or "docx").lower()
+        if password is None and options and str(options).startswith("Password="):
+            password = str(options)[len("Password="):]
         try:
             if ext == "pdf":
                 fd = filter_data or {}
@@ -332,21 +378,39 @@ class NativeEngine(GObject.GObject):
                     return False
             else:
                 from . import masterdoc
+                pw = password or self.password
                 # subdocuments are written to their own files on the document's own save only,
                 # never for the AutoRecover copy or another copy
                 master = keep and ext in ("docx", "docm") and masterdoc.is_master(self.ed)
                 skipped = []
                 if master:
                     _written, skipped = masterdoc.before_save(self.ed, path, self.confirm_replace)
-                self.ed.save(path)
-                if master:
-                    masterdoc.after_save(path, skipped)
-                # the fonts the document carries, when its options say so (W3-08)
+                plain_dir = tempfile.mkdtemp(prefix="bpss-save-") if pw else None
                 try:
-                    from . import embedfonts
-                    embedfonts.apply(path)
-                except Exception as e:
-                    print("embed fonts:", e)
+                    target = os.path.join(plain_dir, "doc." + ext) if pw else path
+                    self.ed.save(target)
+                    if master:
+                        masterdoc.after_save(target, skipped)
+                    # the fonts the document carries, when its options say so (W3-08)
+                    try:
+                        from . import embedfonts
+                        embedfonts.apply(target)
+                    except Exception as e:
+                        print("embed fonts:", e)
+                    if pw:
+                        # Encrypt with Password: the .docx inside an encrypted compound file
+                        from . import encryption
+                        with open(target, "rb") as fh:
+                            sealed = encryption.encrypt(fh.read(), pw)
+                        tmp = path + ".bpss-tmp"
+                        with open(tmp, "wb") as fh:
+                            fh.write(sealed)
+                        os.replace(tmp, path)
+                finally:
+                    if plain_dir:
+                        shutil.rmtree(plain_dir, ignore_errors=True)
+                if keep and password:
+                    self.password = password
         except Exception as e:
             print("save:", e)
             return False

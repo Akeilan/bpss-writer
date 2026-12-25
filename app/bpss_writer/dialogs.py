@@ -109,7 +109,9 @@ class Dialogs(TextDialogs, DocDialogs, InsertDialogs, TableDialogs):
         d.done()
         return txt if r == Gtk.ResponseType.OK else None
 
-    def ask_password(self, title, label):
+    def ask_password(self, title, label, allow_empty=False):
+        """The password typed, or None when cancelled (or left empty, unless allow_empty: then
+        an empty box returns "")."""
         d = FDialog(self.win, title)
         lab = Gtk.Label(label=label, xalign=0)
         lab.set_line_wrap(True)
@@ -120,7 +122,9 @@ class Dialogs(TextDialogs, DocDialogs, InsertDialogs, TableDialogs):
         r = d.ask()
         pw = e.get_text()
         d.done()
-        return pw if r == Gtk.ResponseType.OK and pw else None
+        if r != Gtk.ResponseType.OK:
+            return None
+        return pw if pw or allow_empty else None
 
     def ask_save(self, name):
         """'save' | 'dont' | 'cancel'"""

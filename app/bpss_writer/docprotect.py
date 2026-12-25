@@ -221,6 +221,8 @@ def keep_version(app, win, keep=None):
     path = win.engine.path
     if not path or win.engine.is_new:
         return None
+    if getattr(win.engine, "password", None):
+        return None         # an encrypted document is never kept as a plain copy
     d = versions_dir(app, path)
     os.makedirs(d, exist_ok=True)
     target = os.path.join(d, "%d-autosave.odt" % int(time.time() * 1000))

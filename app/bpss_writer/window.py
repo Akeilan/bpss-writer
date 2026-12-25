@@ -202,6 +202,7 @@ class DocWindow(Gtk.ApplicationWindow):
         self.ink = InkMode(self)
         from .native.objects import scroll_hook
         self.engine.win = self
+        self.engine.ask_password = self._ask_open_password
         from . import masterui
         self.engine.confirm_replace = masterui.confirm_replace(self)
         self.engine.view.objs.attach_button(self.canvas_overlay)
@@ -404,7 +405,9 @@ class DocWindow(Gtk.ApplicationWindow):
         if ok:
             # nudge the engine so it reports the formatting at the cursor
             GLib.timeout_add(200, lambda: (self.engine.command(".uno:GoToStartOfDoc"), False)[1])
-        if not ok and getattr(self.engine, "open_error", None) == "needs-converter":
+        if not ok and getattr(self.engine, "open_error", None) == "password-cancelled":
+            pass
+        elif not ok and getattr(self.engine, "open_error", None) == "needs-converter":
             self.dialogs.message("To open this kind of file, install LibreOffice (sudo apt install "
                                  "libreoffice-writer). %s uses it only to convert the file."
                                  % APP_NAME, kind="error")
@@ -673,23 +676,42 @@ class DocWindow(Gtk.ApplicationWindow):
         self.engine.view.set_edit(not self.read_only)
         self.update_title()
 
+    def _ask_open_password(self, name, wrong):
+        """The password for an encrypted document being opened (None: cancelled)."""
+        text = "Enter password to open file\n%s" % name
+        if wrong:
+            text = "The password is incorrect. Try again.\n\n" + text
+        return self.dialogs.ask_password("Password", text)
+
     def encrypt_dialog(self):
+        """File > Info > Protect Document > Encrypt with Password: the .docx is saved encrypted
+        (Agile encryption, as Word writes it); an empty password takes the encryption off."""
         d = self.dialogs
-        pw = d.ask_text("Encrypt Document", "Password:")
-        if not pw:
-            return
-        pw2 = d.ask_text("Confirm Password", "Reenter password:")
-        if pw != pw2:
-            d.message("The passwords don't match.")
-            return
-        if self.engine.path and not self.engine.is_new:
-            ok = self.engine.save_as(self.engine.path, self.engine.format,
-                                     options="Password=" + pw.replace(",", ""))
-            if ok:
-                self.engine.mark_saved()
-                d.message("The document is now encrypted. You'll need the password to open it.")
-        else:
+        if not self.engine.path or self.engine.is_new:
             d.message("Save the document first, then encrypt it.")
+            return
+        if self.engine.format not in ("docx", "docm", "dotx"):
+            d.message("Only a Word Document (.docx) can be encrypted. Save it as a Word Document "
+                      "first, then encrypt it.")
+            return
+        had = bool(getattr(self.engine, "password", None))
+        label = "Password:" + ("\n(Leave it empty to remove the password.)" if had else "")
+        pw = d.ask_password("Encrypt Document", label, allow_empty=had)
+        if pw is None:
+            return
+        if pw:
+            pw2 = d.ask_password("Confirm Password", "Reenter password:")
+            if pw != pw2:
+                d.message("The passwords don't match.")
+                return
+        else:
+            self.engine.password = None
+        ok = self.engine.save_as(self.engine.path, self.engine.format, password=pw or None)
+        self._after_save(ok)
+        if ok and pw:
+            d.message("The document is now encrypted. You'll need the password to open it.")
+        elif ok:
+            d.message("The password was removed. The document opens without one now.")
 
     # ---------------------------------------------------------- state
     def on_state(self, engine, key, value):

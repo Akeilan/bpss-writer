@@ -1,17 +1,19 @@
 import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
-# SR-11, SR-13: where a master document may write its subdocuments, and what a save does to
-# "modified". Everything is written in a fresh temporary folder.
+# SR-11, SR-13, SR-14: where a master document may write its subdocuments, what a save does to
+# "modified", and Encrypt with Password. Everything is written in a fresh temporary folder.
 import os
 import tempfile
 import zipfile
 
 from bpss_writer.native import masterdoc as M
+from bpss_writer.native import encryption as ENC
 from bpss_writer import masterui as MU
 
 ROOT = tempfile.mkdtemp(prefix="bpss-n59-")
 MSG = []
 win.dialogs.message = lambda text, *a, **k: MSG.append(text)
+OLE = bytes.fromhex("D0CF11E0A1B11AE1")
 
 
 def body(ed):
@@ -188,5 +190,71 @@ def copies_leave_the_document_modified():
     check("closing now needs no question", win.confirm_close() and not asked)
 
 
+def encrypt_with_password():
+    """SR-14: Encrypt with Password writes an encrypted file; Writer opens it with the password."""
+    D = folder("encrypt")
+    fresh(); yield 0.2
+    E.ed.type_text("Secret words in the document.")
+    path = os.path.join(D, "secret.docx")
+    check("saved", win.save_to(path)); yield 0.3
+    answers = ["pa,ss word", "pa,ss word"]
+    win.dialogs.ask_password = lambda *a, **k: answers.pop(0) if answers else None
+    MSG.clear()
+    win.encrypt_dialog(); yield 0.5
+    data = read(path)
+    check("the file is a compound file, not a zip", data[:8] == OLE and data[:2] != b"PK", data[:8])
+    check("the text isn't in the file", b"Secret" not in data and "Secret".encode("utf-16-le") not in data)
+    check("Writer says it's encrypted", any("encrypted" in m for m in MSG), MSG)
+    check("not modified after encrypting", not E.modified)
+    plain = ENC.decrypt(data, "pa,ss word")
+    import io
+    doc = zipfile.ZipFile(io.BytesIO(plain)).read("word/document.xml").decode()
+    check("it decrypts with the whole password (commas kept)", "Secret words in the document." in doc)
+    try:
+        ENC.decrypt(data, "wrong")
+        check("a wrong password is refused", False)
+    except ENC.WrongPassword:
+        check("a wrong password is refused", True)
+    # open it: a wrong password first, then the right one
+    tries = []
+    pw_answers = ["wrong", "pa,ss word"]
+    win.dialogs.ask_password = lambda title, label, **k: (tries.append(label), pw_answers.pop(0))[1]
+    MSG.clear()
+    win.open_file(path); yield 1.5
+    check("opened with the password", "Secret words in the document." in str(body(E.ed)), body(E.ed))
+    check("asked again after the wrong password", len(tries) == 2 and "incorrect" in tries[1], tries)
+    check("it keeps its path", E.path == path and not E.is_new, E.path)
+    check("no decrypted copy left behind", not any(f.startswith("bpss-open-") for f in os.listdir(tempfile.gettempdir())))
+    # its own saves stay encrypted, and so does the AutoRecover copy
+    E.ed.type_text("More. ")
+    E.view.after_edit()
+    check("saved again", win.save()); yield 0.3
+    again = read(path)
+    check("still encrypted after a save", again[:8] == OLE and b"More" not in again)
+    check("the new text is in it", "More." in zipfile.ZipFile(io.BytesIO(ENC.decrypt(again, "pa,ss word"))).read("word/document.xml").decode())
+    E.ed.type_text("Unsaved. ")
+    E.view.after_edit()
+    win._autorecover(); yield 0.5
+    rec = win.app._recover_path(win)
+    check("the AutoRecover copy is encrypted too", os.path.exists(rec) and read(rec)[:8] == OLE)
+    win.app.clear_autorecover(win)
+    E.ed.mark_saved()
+    # cancelling the password: no document, no error message
+    win.dialogs.ask_password = lambda *a, **k: None
+    MSG.clear()
+    win.open_file(path); yield 1.0
+    check("cancelled: not opened, no error", E.path == path and not MSG, (E.path, MSG))
+    # an empty password takes the encryption off
+    win.dialogs.ask_password = lambda title, label, allow_empty=False: "pa,ss word"
+    win.open_file(path); yield 1.5
+    win.dialogs.ask_password = lambda title, label, allow_empty=False: "" if allow_empty else None
+    MSG.clear()
+    win.encrypt_dialog(); yield 0.5
+    check("password removed: a plain .docx again", read(path)[:2] == b"PK", read(path)[:8])
+    check("it says so", any("removed" in m for m in MSG), MSG)
+    E.ed.mark_saved()
+
+
 run_scenarios(subdoc_paths_stay_in_the_folder, existing_files_are_not_replaced_unasked,
-              autorecover_writes_no_subdocuments, copies_leave_the_document_modified, outfile=os.path.join(ROOT, "results.txt"))
+              autorecover_writes_no_subdocuments, copies_leave_the_document_modified,
+              encrypt_with_password, outfile=os.path.join(ROOT, "results.txt"))
