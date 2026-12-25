@@ -114,6 +114,9 @@ class NativeEngine(GObject.GObject):
         self.is_new = True
         self.save_hooks = []
         self.written_hooks = []
+        # set by the window: confirm_replace(path) -> True to let a master document's subdocument
+        # replace a file this session didn't make or read
+        self.confirm_replace = None
         self._state_id = 0
         self.view.connect("changed", lambda *_: self._schedule_state())
         self.view.connect("selection-changed", lambda *_: self._schedule_state())
@@ -329,12 +332,15 @@ class NativeEngine(GObject.GObject):
                     return False
             else:
                 from . import masterdoc
-                master = ext in ("docx", "docm") and masterdoc.is_master(self.ed)
+                # subdocuments are written to their own files on the document's own save only,
+                # never for the AutoRecover copy or another copy
+                master = keep and ext in ("docx", "docm") and masterdoc.is_master(self.ed)
+                skipped = []
                 if master:
-                    masterdoc.before_save(self.ed, path)
+                    _written, skipped = masterdoc.before_save(self.ed, path, self.confirm_replace)
                 self.ed.save(path)
                 if master:
-                    masterdoc.after_save(path)
+                    masterdoc.after_save(path, skipped)
                 # the fonts the document carries, when its options say so (W3-08)
                 try:
                     from . import embedfonts

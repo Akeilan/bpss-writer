@@ -266,13 +266,14 @@ def split(ed):
     return True
 
 
-def collapse(ed, master_path):
-    """Collapse Subdocuments: each is saved to its file and shown as a link to it."""
+def collapse(ed, master_path, confirm=None):
+    """Collapse Subdocuments: each is saved to its file and shown as a link to it. A subdocument
+    whose file may not be written (see write_subdoc) stays expanded."""
     done = 0
     for n, exp, _p in subdocs(ed):
         if not exp:
             continue
-        path = write_subdoc(ed, n, master_path)
+        path = write_subdoc(ed, n, master_path, confirm)
         if not path:
             continue
         ed.select_bookmark("_SubDoc%d" % n)
@@ -300,6 +301,7 @@ def expand(ed, master_path):
         xml = insertfile._docx_body(path)
         if not xml:
             continue
+        _session_files.add(os.path.realpath(path))       # read into the master: its own file now
         ed.select_bookmark("_SubDocLink%d" % n)
         ed.delete_bookmark("_SubDocLink%d" % n)
         node = ed.caret_pos()[0]
@@ -351,12 +353,61 @@ def _new_name(ed, n, master_path):
     return os.path.join(folder, name)
 
 
-def write_subdoc(ed, n, master_path):
-    """The expanded subdocument saved to its own file (with the master's styles)."""
+# ------------------------------------------------------------------ where a subdocument may be written
+# The file a subdocument names comes from the master's own settings.xml, so a document could name
+# any file at all. Saving writes a subdocument only to a .docx in the master's folder (or below
+# it), or to a file the user picked for it in this session (Insert Subdocument), and replaces a
+# file that is already there only when this session made it or read it as a subdocument, or the
+# user says so.
+SUBDOC_EXTS = (".docx", ".docm")
+_picked = set()          # real paths the user chose in a file dialog this session
+_session_files = set()   # real paths this session wrote, or read as a subdocument
+
+
+def remember_picked(path):
+    """A file the user chose for a subdocument through a file dialog."""
+    rp = os.path.realpath(path)
+    _picked.add(rp)
+    _session_files.add(rp)
+
+
+def _inside(path, folder):
+    try:
+        return os.path.commonpath([path, folder]) == folder
+    except ValueError:
+        return False
+
+
+def allowed_target(path, master_path):
+    """The real path a subdocument may be written to, or None."""
+    if not path or not master_path:
+        return None
+    rp = os.path.realpath(path)
+    if rp in _picked:
+        return rp
+    if os.path.splitext(rp)[1].lower() not in SUBDOC_EXTS:
+        return None
+    folder = os.path.realpath(os.path.dirname(os.path.abspath(master_path)))
+    if not _inside(rp, folder) or rp == os.path.realpath(master_path):
+        return None
+    return rp
+
+
+def write_subdoc(ed, n, master_path, confirm=None):
+    """The expanded subdocument saved to its own file (with the master's styles).
+    None when it isn't written: no master file, a file it may not write (allowed_target),
+    or a file already there that this session didn't make or read and `confirm(path)` (asked
+    first; no confirm means no) doesn't agree to replace."""
     if not master_path:
         return None
     stored = _docvar(ed, "BpssSubDoc%d" % n)
-    path = _resolve(stored, master_path) if stored else _new_name(ed, n, master_path)
+    path = allowed_target(_resolve(stored, master_path) if stored else _new_name(ed, n, master_path),
+                          master_path)
+    if not path:
+        return None
+    if os.path.lexists(path) and path not in _session_files:
+        if not os.path.isfile(path) or confirm is None or not confirm(path):
+            return None
     keep = (ed.anchor_pos(), ed.caret_pos())
     try:
         if not ed.select_bookmark("_SubDoc%d" % n):
@@ -384,24 +435,30 @@ def write_subdoc(ed, n, master_path):
         os.replace(tmp, path)
     finally:
         shutil.rmtree(tmpd, ignore_errors=True)
+    _session_files.add(path)
     if not stored:
         _set_docvar(ed, "BpssSubDoc%d" % n, _stored_path(path, master_path))
     return path
 
 
-def before_save(ed, master_path):
-    """Every expanded subdocument written to its file before the master is saved."""
-    out = []
+def before_save(ed, master_path, confirm=None):
+    """Every expanded subdocument written to its file before the master is saved (the document's
+    own save only: never for AutoRecover or a copy). Returns (written paths, numbers of the
+    subdocuments not written), the latter to keep in the master as they are (after_save)."""
+    out, skipped = [], []
     for n, exp, _p in subdocs(ed):
         if exp:
-            p = write_subdoc(ed, n, master_path)
+            p = write_subdoc(ed, n, master_path, confirm)
             if p:
                 out.append(p)
-    return out
+            else:
+                skipped.append(n)
+    return out, skipped
 
 
-def after_save(path):
-    """The saved master as Word writes it: each subdocument a <w:subDoc> in the body."""
+def after_save(path, skip=()):
+    """The saved master as Word writes it: each subdocument a <w:subDoc> in the body; those in
+    `skip` (their file wasn't written) stay in the master's own text."""
     try:
         z = zipfile.ZipFile(path)
     except (OSError, zipfile.BadZipFile):
@@ -430,6 +487,8 @@ def after_save(path):
         if not m:
             continue
         n = int(m.group(1))
+        if n in skip:
+            continue
         target = paths.get(n)
         be = ends.get(bs.getAttribute("w:id"))
         a, b = top(bs), top(be) if be is not None else top(bs)

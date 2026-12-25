@@ -14,6 +14,18 @@ def _refresh(win):
     update(win)
 
 
+def confirm_replace(win):
+    """Asks before a subdocument is written over a file this session didn't make or read."""
+    import os
+
+    def ask(path):
+        return win.dialogs.confirm(
+            "The subdocument would replace \u201c%s\u201d in %s, a file that isn't one you "
+            "opened or saved here. Do you want to replace it?"
+            % (os.path.basename(path), os.path.dirname(path)), yes="Replace", no="Keep It")
+    return ask
+
+
 def _need_saved(win, what):
     if win.engine.path is None or win.engine.is_new:
         win.dialogs.message("Save the master document before you %s." % what)
@@ -74,6 +86,7 @@ def insert(win):
         win.dialogs.message("A subdocument is a Word Document (.docx). Open this file and save it as a "
                             "Word Document first.")
         return
+    M.remember_picked(path)
     if M.insert(_ed(win), path, win.engine.path) is None:
         win.dialogs.message("That document couldn't be inserted.")
         return
@@ -110,7 +123,7 @@ def collapse_expand(win):
     if any(e for _n, e, _p in subs):
         if not _need_saved(win, "collapse its subdocuments"):
             return
-        M.collapse(ed, win.engine.path)
+        M.collapse(ed, win.engine.path, confirm_replace(win))
     else:
         if not M.expand(ed, win.engine.path):
             win.dialogs.message("The subdocuments' files couldn't be found.")

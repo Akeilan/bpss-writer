@@ -202,6 +202,8 @@ class DocWindow(Gtk.ApplicationWindow):
         self.ink = InkMode(self)
         from .native.objects import scroll_hook
         self.engine.win = self
+        from . import masterui
+        self.engine.confirm_replace = masterui.confirm_replace(self)
         self.engine.view.objs.attach_button(self.canvas_overlay)
         scroll_hook(self.engine.view, self.engine.view.objs)
         from .native import arrange as _arrange
