@@ -282,6 +282,9 @@ class NativeEngine(GObject.GObject):
         return self.save_as(self.path)
 
     def save_as(self, path, fmt=None, options=None, keep=True, filter_data=None):
+        """Write the document to `path`. keep=True: this is the document's own file from now on,
+        and it is no longer modified; keep=False: a copy (AutoRecover, an export), which leaves
+        the document as it was."""
         ext = (fmt or os.path.splitext(path)[1].lstrip(".") or "docx").lower()
         try:
             if ext == "pdf":
@@ -342,6 +345,8 @@ class NativeEngine(GObject.GObject):
             print("save:", e)
             return False
         if keep:
+            # the document's own file: saved, so no longer modified (a copy leaves that as it is)
+            self.mark_saved()
             self.path = path
             self.ed.set_file_name(os.path.abspath(path))
             self.is_new = False

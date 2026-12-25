@@ -4174,8 +4174,16 @@ impl Editor {
     }
 
     // ------------------------------------------------------------ files
+    /// Write the document to `path`. This does not clear `modified`: the same call writes the
+    /// AutoRecover copy, exports and temporary copies, and none of those saves the document.
+    /// Saving the document's own file clears it with `mark_saved` (`save_document` does both).
     pub fn save(&mut self, path: &str) -> Result<(), String> {
-        self.doc.save(path).map_err(|e| e.0)?;
+        self.doc.save(path).map_err(|e| e.0)
+    }
+
+    /// Save the document's own file: written, then no longer modified.
+    pub fn save_document(&mut self, path: &str) -> Result<(), String> {
+        self.save(path)?;
         self.modified = false;
         Ok(())
     }
