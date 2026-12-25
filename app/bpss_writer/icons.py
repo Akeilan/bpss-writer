@@ -158,18 +158,32 @@ def pixbuf(name, size):
         return _cache[key]
     _open()
     pb = None
+    retro_styled = False
     base = name.replace(".uno:", "").lower()
+    from . import retro_icons
+    hsvg = retro_icons.hero_svg(base, dark=_dark)
+    if hsvg is not None:
+        try:
+            loader = GdkPixbuf.PixbufLoader.new_with_type("svg")
+            loader.set_size(size, size)
+            loader.write(hsvg.encode())
+            loader.close()
+            pb = loader.get_pixbuf()
+            retro_styled = True
+        except Exception:
+            pb = None
     own = os.path.join(OWN, base + ".svg")
     candidates = []
-    if os.path.exists(own):
+    if pb is None and os.path.exists(own):
         try:
             with open(own, encoding="utf-8") as f:
-                svg = green_svg(f.read())
+                svg = retro_icons.retro_svg(f.read(), dark=_dark) if retro_icons.ENABLED else green_svg(f.read())
             loader = GdkPixbuf.PixbufLoader.new_with_type("svg")
             loader.set_size(size, size)
             loader.write(svg.encode())
             loader.close()
             pb = loader.get_pixbuf()
+            retro_styled = retro_icons.ENABLED
         except Exception:
             pb = None
     if pb is None:
@@ -194,7 +208,12 @@ def pixbuf(name, size):
             try:
                 if _kind == "svg":
                     loader.set_size(size, size)
-                    data = green_svg(data.decode("utf-8", "replace")).encode()
+                    raw_svg = data.decode("utf-8", "replace")
+                    if retro_icons.ENABLED:
+                        data = retro_icons.retro_svg(raw_svg, dark=_dark).encode()
+                        retro_styled = True
+                    else:
+                        data = green_svg(raw_svg).encode()
                 loader.write(data)
                 loader.close()
                 pb = loader.get_pixbuf()
@@ -212,7 +231,7 @@ def pixbuf(name, size):
                 except Exception:
                     pass
                 pb = None
-    if _dark and pb is not None:
+    if _dark and pb is not None and not retro_styled:
         pb = for_dark(pb)
     _cache[key] = pb
     return pb
