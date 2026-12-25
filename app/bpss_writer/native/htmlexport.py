@@ -11,6 +11,7 @@ import html
 import os
 import re
 import zipfile
+from .. import safezip as _sz
 import xml.etree.ElementTree as ET
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -427,7 +428,7 @@ td p { margin: 0; }
 
 def docx_to_html(docx, title="", labels=None):
     """A whole .docx as one HTML page (pictures embedded)."""
-    with zipfile.ZipFile(docx) as z:
+    with _sz.SafeZip(docx) as z:
         names = set(z.namelist())
         doc = ET.fromstring(z.read("word/document.xml"))
         styles = Styles(z.read("word/styles.xml") if "word/styles.xml" in names else None)
@@ -452,7 +453,7 @@ def _notes(docx, styles, rels, media):
     list of them that goes at the end of the page. HTML has no footnotes, so
     they are written out where they can still be read."""
     marks, blocks = {}, []
-    with zipfile.ZipFile(docx) as z:
+    with _sz.SafeZip(docx) as z:
         names = set(z.namelist())
         for kind, part, tag, heading in (("fn", "word/footnotes.xml", "w:footnote", "Footnotes"),
                                          ("en", "word/endnotes.xml", "w:endnote", "Endnotes")):
@@ -621,7 +622,7 @@ class RtfWriter:
 
 
 def docx_to_rtf(docx):
-    with zipfile.ZipFile(docx) as z:
+    with _sz.SafeZip(docx) as z:
         names = set(z.namelist())
         doc = ET.fromstring(z.read("word/document.xml"))
         styles = Styles(z.read("word/styles.xml") if "word/styles.xml" in names else None)

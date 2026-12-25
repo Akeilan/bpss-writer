@@ -2,6 +2,7 @@
 written in other formats (OpenDocument text)."""
 import posixpath
 import zipfile
+from .. import safezip as _sz
 import xml.etree.ElementTree as ET
 
 from . import docxbuild as B
@@ -44,7 +45,7 @@ def num(v, default=0):
 
 class Reader:
     def __init__(self, path):
-        self.z = zipfile.ZipFile(path)
+        self.z = _sz.SafeZip(path)
         self.names = set(self.z.namelist())
         self.doc = B.Doc()
         self.theme_fonts = {}

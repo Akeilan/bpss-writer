@@ -5,6 +5,7 @@ import html
 import os
 import re
 import zipfile
+from . import safezip as _sz
 from . import SHARE
 
 # its own copies first (LibreOffice's English lists, MPL-2.0), so they work without it
@@ -59,13 +60,13 @@ def _escape(s):
 
 def read_list(path):
     """[(replace, with), ...] from an AutoCorrect .dat file."""
-    with zipfile.ZipFile(path) as z:
+    with _sz.SafeZip(path) as z:
         xml = z.read("DocumentList.xml").decode("utf-8")
     return [(_unescape(a), _unescape(b)) for a, b in ENTRY.findall(xml)]
 
 
 def _read_all(path):
-    with zipfile.ZipFile(path) as z:
+    with _sz.SafeZip(path) as z:
         return {n: z.read(n) for n in z.namelist()}
 
 

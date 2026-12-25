@@ -13,6 +13,7 @@ Two things the obvious way gets wrong (W5-08, W5-09):
 import io
 import re
 import zipfile
+from .. import safezip as _sz
 
 BOMS = [(b"\xef\xbb\xbf", "utf-8-sig"), (b"\xff\xfe\x00\x00", "utf-32"), (b"\x00\x00\xfe\xff", "utf-32"),
         (b"\xff\xfe", "utf-16"), (b"\xfe\xff", "utf-16")]
@@ -88,7 +89,7 @@ def editor_for(core, template, text):
         return ed
     with open(template, "rb") as fh:
         raw = fh.read()
-    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+    with _sz.SafeZip(io.BytesIO(raw)) as z:
         parts = {n: z.read(n) for n in z.namelist()}
     doc = parts.get("word/document.xml", b"").decode("utf-8", "replace")
     body = doc.find("<w:body")

@@ -6,6 +6,7 @@ import io
 import os
 import re
 import zipfile
+from .. import safezip as _sz
 
 from . import htmlpaste, plaintext
 
@@ -17,7 +18,7 @@ REL = ("http://schemas.openxmlformats.org/officeDocument/2006/relationships/imag
 def parts_of(template):
     with open(template, "rb") as fh:
         raw = fh.read()
-    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+    with _sz.SafeZip(io.BytesIO(raw)) as z:
         return {n: z.read(n) for n in z.namelist()}
 
 

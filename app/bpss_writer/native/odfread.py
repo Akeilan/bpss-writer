@@ -4,6 +4,7 @@ import base64
 import os
 import re
 import zipfile
+from .. import safezip as _sz
 import xml.etree.ElementTree as ET
 
 from . import docxbuild as B
@@ -315,7 +316,7 @@ class Reader:
         self.path = path
         self.zip = None
         if zipfile.is_zipfile(path):
-            self.zip = zipfile.ZipFile(path)
+            self.zip = _sz.SafeZip(path)
             content = ET.fromstring(self.zip.read("content.xml"))
             try:
                 styles = ET.fromstring(self.zip.read("styles.xml"))

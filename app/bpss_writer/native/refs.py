@@ -572,7 +572,8 @@ def automark(win, path):
     try:
         if path.lower().endswith(".docx"):
             import zipfile
-            x = zipfile.ZipFile(path).read("word/document.xml").decode("utf-8", "replace")
+            from .. import safezip as _sz
+            x = _sz.SafeZip(path).read("word/document.xml").decode("utf-8", "replace")
             for tr in re.findall(r"<w:tr[ >].*?</w:tr>", x, re.S):
                 cells = ["".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", tc)) for tc in
                          re.findall(r"<w:tc[ >].*?</w:tc>", tr, re.S)]

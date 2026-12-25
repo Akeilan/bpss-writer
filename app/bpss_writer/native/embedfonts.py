@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import uuid
 import zipfile
+from .. import safezip as _sz
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 REL_FONT = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/font"
@@ -307,7 +308,7 @@ def apply(path):
     """After a .docx is saved: embed its fonts when its settings ask for it, or take out
     fonts embedded earlier when they no longer do. Returns the families embedded."""
     try:
-        z = zipfile.ZipFile(path)
+        z = _sz.SafeZip(path)
     except (OSError, zipfile.BadZipFile):
         return []
     with z:
@@ -325,7 +326,7 @@ def apply(path):
         # doesn't have (SR-60a): those are written back rather than dropped
         faces = dict(_CARRIED)
         faces.update(installed())
-        used = _used(zipfile.ZipFile(path))
+        used = _used(_sz.SafeZip(path))
         for (fam, bold, italic), chars in sorted(used.items()):
             if not system and fam.lower() in COMMON:
                 continue
@@ -430,7 +431,7 @@ def extract(path):
     fonts this session (BPSS_FONT_DIRS). Returns the families found."""
     global _SESSION_DIR
     try:
-        z = zipfile.ZipFile(path)
+        z = _sz.SafeZip(path)
     except (OSError, zipfile.BadZipFile):
         return []
     found = []

@@ -10,6 +10,7 @@ import re
 import shutil
 import tempfile
 import zipfile
+from . import safezip as _sz
 
 DOCX = ("docx", "docm", "dotx", "dotm")
 TAG = re.compile(r"<(/?)w:(p|tbl)(?=[\s>/])[^>]*?(/?)>")
@@ -155,7 +156,7 @@ def _frame_para(pxml, letters, lines, hspace, height, line):
 def patch(path, items):
     if not items:
         return 0
-    with zipfile.ZipFile(path) as z:
+    with _sz.SafeZip(path) as z:
         xml = z.read("word/document.xml").decode("utf-8")
     paras = _top_paragraphs(xml)
     used = set()
@@ -202,7 +203,7 @@ def patch(path, items):
     fd, tmp = tempfile.mkstemp(suffix=".docx", dir=os.path.dirname(os.path.abspath(path)))
     os.close(fd)
     try:
-        with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        with _sz.SafeZip(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
             for info in zin.infolist():
                 data = xml.encode("utf-8") if info.filename == "word/document.xml" \
                     else zin.read(info.filename)

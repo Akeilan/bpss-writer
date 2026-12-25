@@ -200,16 +200,17 @@ class BpssApp(Gtk.Application):
         import shutil
         import tempfile
         import zipfile
+        from . import safezip as _sz
         from .native import normal_docx
         tmp = tempfile.mkdtemp(prefix="bpss-styles-")
         try:
             cur = os.path.join(tmp, "doc.docx")
             engine.ed.save(cur)
             src, dst = normal_docx(self)
-            with zipfile.ZipFile(cur) as z:
+            with _sz.SafeZip(cur) as z:
                 styles = z.read("word/styles.xml")
                 numbering = z.read("word/numbering.xml") if "word/numbering.xml" in z.namelist() else None
-            with zipfile.ZipFile(src) as z:
+            with _sz.SafeZip(src) as z:
                 parts = {n: z.read(n) for n in z.namelist()}
             parts["word/styles.xml"] = styles
             if numbering is not None and "word/numbering.xml" in parts:

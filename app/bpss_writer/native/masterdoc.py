@@ -15,6 +15,7 @@ import shutil
 import tempfile
 import urllib.parse
 import zipfile
+from .. import safezip as _sz
 from xml.dom import minidom
 from xml.sax.saxutils import escape, quoteattr
 
@@ -458,7 +459,7 @@ def after_save(path, skip=()):
     """The saved master as Word writes it: each subdocument a <w:subDoc> in the body; those in
     `skip` (their file wasn't written) stay in the master's own text."""
     try:
-        z = zipfile.ZipFile(path)
+        z = _sz.SafeZip(path)
     except (OSError, zipfile.BadZipFile):
         return 0
     with z:
@@ -529,7 +530,7 @@ def _rezip(path, parts):
 
 def has_subdocs(path):
     try:
-        with zipfile.ZipFile(path) as z:
+        with _sz.SafeZip(path) as z:
             return b"<w:subDoc " in z.read("word/document.xml")
     except (OSError, KeyError, zipfile.BadZipFile):
         return False
@@ -538,7 +539,7 @@ def has_subdocs(path):
 def prepare(path, out_path):
     """A master .docx made ready to open: each <w:subDoc> shown collapsed, as a link.
     Returns [(n, file)] for opened(), which records them in the document."""
-    with zipfile.ZipFile(path) as z:
+    with _sz.SafeZip(path) as z:
         parts = {n: z.read(n) for n in z.namelist()}
     rp = "word/_rels/document.xml.rels"
     rels = parts.get(rp, b"").decode("utf-8")

@@ -512,8 +512,9 @@ def omath_linear(el):
 def docx_equations(path):
     """Linear text of every m:oMath in a .docx body, in document order."""
     import zipfile
+    from .. import safezip as _sz
     import xml.etree.ElementTree as ET
-    with zipfile.ZipFile(path) as z:
+    with _sz.SafeZip(path) as z:
         root = ET.fromstring(z.read("word/document.xml"))
     out = []
     for el in root.iter("{%s}oMath" % M_NS):
