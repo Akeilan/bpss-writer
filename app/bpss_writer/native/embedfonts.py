@@ -321,7 +321,10 @@ def apply(path):
     fonts = {}
     done = []
     if embed:
-        faces = installed()
+        # the installed faces, and the faces opened documents carried that this computer
+        # doesn't have (SR-60a): those are written back rather than dropped
+        faces = dict(_CARRIED)
+        faces.update(installed())
         used = _used(zipfile.ZipFile(path))
         for (fam, bold, italic), chars in sorted(used.items()):
             if not system and fam.lower() in COMMON:
@@ -418,6 +421,7 @@ def _esc(s):
 
 # ------------------------------------------------------------------ opening
 _SESSION_DIR = None
+_CARRIED = {}        # {(family lower, bold, italic): .ttf file} from opened documents
 
 
 def extract(path):
@@ -467,6 +471,9 @@ def extract(path):
                 out = os.path.join(_SESSION_DIR, "%s-%s.ttf" % (re.sub(r"[^\w]+", "_", fam), e.group(1)))
                 with open(out, "wb") as fh:
                     fh.write(data)
+                tag = e.group(1)
+                face = next((b, i) for t, b, i in FACES if t == "embed" + tag)
+                _CARRIED[(fam.lower(),) + face] = out
                 found.append(fam)
     return sorted(set(found))
 

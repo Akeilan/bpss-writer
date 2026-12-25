@@ -118,6 +118,15 @@ def a():
     raw = open(pdf, "rb").read()
     check("drawn with the embedded font", b"EmbedTestFont" in raw or b"Embed Test Font" in raw,
           re.findall(rb"/FontName\s*/([^\s/]+)", raw)[:5])
+    # ---- SR-60a: saving it again keeps the font it carries, though it isn't installed here
+    E.ed.set_settings_xml("w:embedTrueTypeFonts", "<w:embedTrueTypeFonts/>")
+    again = "/tmp/n40_carries_again.docx"
+    ok = win.save_to(again); yield 1.0
+    f = files(again)
+    ft = f.get("word/fontTable.xml", b"").decode()
+    check("carried font written back on save", ok and any(n.startswith("word/fonts/") for n in f)
+          and re.search(r'<w:font w:name="Embed Test Font".*?<w:embedRegular ', ft, re.S) is not None,
+          ([n for n in f if "font" in n], ft[-300:]))
     E.ed.mark_saved()
 
 
