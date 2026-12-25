@@ -378,10 +378,28 @@ MIME_DEFAULTS = [
 ]
 
 
-def make_default():
+def make_default(only_unclaimed=False, run=subprocess.run):
+    """Make Writer the default for its file types. only_unclaimed (the first start, SR-60f):
+    only for the types no program is the default for yet, so an existing choice (the user's,
+    or the system's) is never taken over without asking; --make-default sets them all.
+    Returns the types set."""
+    done = []
     for t in MIME_DEFAULTS:
-        subprocess.run(["xdg-mime", "default", "bpss-writer.desktop", t],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if only_unclaimed:
+            try:
+                cur = run(["xdg-mime", "query", "default", t], stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, text=True, timeout=10).stdout or ""
+            except (OSError, subprocess.SubprocessError):
+                continue                   # can't tell: leave it alone
+            if cur.strip():
+                continue
+        try:
+            run(["xdg-mime", "default", DESKTOP_ID, t], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=10)
+            done.append(t)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return done
 
 
 # this app's settings folders and desktop ids before the BPSS rename (2.41) and before 2.33
@@ -464,7 +482,7 @@ def main(argv=None):
     app = BpssApp()
     if not app.settings.get("mime_registered_page") and os.path.exists(
             "/usr/share/applications/bpss-writer.desktop"):
-        make_default()
+        make_default(only_unclaimed=True)    # never over another program's claim (SR-60f)
         app.settings["mime_registered_page"] = True
         app.save_settings()
     code = app.run(argv)
