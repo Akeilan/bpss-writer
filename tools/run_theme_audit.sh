@@ -1,7 +1,7 @@
 #!/bin/bash
 # X2-01: Writer under a dark desktop theme and a loud coloured one (inside the build root, or
 # with APP=installed for the installed package). Prints one summary line per theme.
-FW=${FW:-/tmp/fw}
+FW=${FW:-$(cd "$(dirname "$0")/.." && pwd)}
 cd "$FW" 2>/dev/null || true
 rc=0
 for t in dark colour; do

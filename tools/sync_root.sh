@@ -1,4 +1,6 @@
 #!/bin/bash
+# LEGACY: needs the old /srv/jammy chroot and /home/claude tree, which no longer exist; not used by
+# tools/release.sh (releases are built on the build PC, 24.04 only). Kept for reference.
 # Copy the tree into a build root of its own: sync_root.sh <name>  (e.g. gate, probe).
 # Each run gets its own root so one run can never overwrite the files another is using.
 set -e

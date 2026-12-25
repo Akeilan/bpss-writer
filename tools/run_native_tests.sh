@@ -1,7 +1,7 @@
 #!/bin/bash
 # inside the build root: every native-engine UI test; prints one line per script
 # FW: the build root to test, so two runs on one machine never share files
-FW=${FW:-/tmp/fw}
+FW=${FW:-$(cd "$(dirname "$0")/.." && pwd)}
 cd "$FW"
 rm -f /tmp/wc_results.txt ${BPSS_TEST_LOG:-/tmp/ftest.log}
 for f in ${@:-tests/native/n*.py}; do

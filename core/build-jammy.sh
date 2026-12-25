@@ -3,7 +3,11 @@
 # FreeType >= 2.13 ("24.3.18"), but 22.04 ships 2.11 ("24.1.18"); the functions the engine
 # uses are all in 2.11, so a .pc that reports the newer version lets it link to the system
 # library (the module is loaded with RTLD_NOW, so a missing symbol would fail at once).
+# On 24.04 (where releases are built now) FreeType is already 2.13 and the .pc is unchanged in
+# effect. cargo is looked for in /usr/lib/rust-*/bin too when it is not on PATH.
 set -e
+command -v cargo >/dev/null || for d in /usr/lib/rust-*/bin "$HOME/.cargo/bin"; do
+  [ -x "$d/cargo" ] && PATH="$d:$PATH"; done
 PC=$(mktemp -d)
 sed 's/^Version:.*/Version: 24.3.18/' "$(pkg-config --variable=pcfiledir freetype2)/freetype2.pc" > "$PC/freetype2.pc"
 cd "$(dirname "$0")"

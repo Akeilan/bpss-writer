@@ -12,8 +12,12 @@ const BASELINE_POI: usize = 100;
 
 #[test]
 fn page_counts_match_word() {
-    let dirs = std::env::var("BPSS_CORPUS")
-        .unwrap_or("/home/claude/corpus/poi/test-data/document:/home/claude/corpus/word".into());
+    // the corpus is not in the repository: BPSS_CORPUS names its folders (POI's test documents,
+    // then the Word corpus, ':'-separated)
+    let Ok(dirs) = std::env::var("BPSS_CORPUS") else {
+        eprintln!("page_counts_match_word skipped: set BPSS_CORPUS to the corpus folders");
+        return;
+    };
     let mut paths: Vec<std::path::PathBuf> = Vec::new();
     for dir in dirs.split(':') {
         if let Ok(rd) = std::fs::read_dir(dir) {
@@ -40,6 +44,7 @@ fn page_counts_match_word() {
     if let Ok(out) = std::env::var("BPSS_MISSES") {
         std::fs::write(out, misses.join("\n")).ok();
     }
-    let base = if std::path::Path::new("/home/claude/corpus/word").exists() { BASELINE } else { BASELINE_POI };
+    let word = dirs.split(':').any(|d| d.trim_end_matches('/').ends_with("/word") && std::path::Path::new(d).exists());
+    let base = if word { BASELINE } else { BASELINE_POI };
     assert!(exact >= base, "page counts regressed: {exact} < {base}");
 }

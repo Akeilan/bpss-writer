@@ -4,7 +4,12 @@ use bpss_core::xml::XmlDoc;
 /// Every XML part survives open -> parse -> save unchanged in meaning.
 #[test]
 fn corpus_roundtrip() {
-    let dir = std::env::var("BPSS_CORPUS").unwrap_or_else(|_| "/home/claude/corpus/poi/test-data/document".into());
+    // the corpus (Apache POI's test documents) is not in the repository: BPSS_CORPUS names it
+    let Ok(dir) = std::env::var("BPSS_CORPUS") else {
+        eprintln!("corpus_roundtrip skipped: set BPSS_CORPUS to a folder of .docx files");
+        return;
+    };
+    let dir = dir.split(':').next().unwrap_or("").to_string();
     let Ok(rd) = std::fs::read_dir(&dir) else { return };
     let mut n = 0;
     let mut bad = Vec::new();

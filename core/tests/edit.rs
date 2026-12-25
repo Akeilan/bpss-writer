@@ -132,7 +132,7 @@ fn caret_geometry_and_hit() {
 }
 
 fn blank() -> Editor {
-    let doc = Document::open_path("/home/claude/bpss-writer/share/templates/Normal-Letter.docx").unwrap();
+    let doc = Document::open_path(concat!(env!("CARGO_MANIFEST_DIR"), "/../share/templates/Normal-Letter.docx")).unwrap();
     Editor::new(doc, FontCache::new())
 }
 

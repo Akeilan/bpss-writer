@@ -3,7 +3,7 @@
 # Builds their sample files first; prints one line per script and the failures.
 # APP=installed: against the installed package (bpss-writer on PATH) instead of "$FW"/app
 # FW: the build root to test, so two runs on one machine never share files
-FW=${FW:-/tmp/fw}
+FW=${FW:-$(cd "$(dirname "$0")/.." && pwd)}
 cd "$FW"
 if [ "$APP" = installed ]; then
   export BPSS_APP_DIR=/usr/lib/bpss-writer BPSS_TEMPLATES=/usr/share/bpss-writer/templates

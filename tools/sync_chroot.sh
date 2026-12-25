@@ -1,4 +1,6 @@
 #!/bin/bash
+# LEGACY: needs the old /srv/jammy chroot and /home/claude tree, which no longer exist; not used by
+# tools/release.sh (releases are built on the build PC, 24.04 only). Kept for reference.
 # copy the Writer tree into the 22.04 build root at /tmp/fw (and /src/fwc for the engine)
 set -e
 R=/srv/jammy

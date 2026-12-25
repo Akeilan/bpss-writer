@@ -1,4 +1,6 @@
 #!/bin/bash
+# LEGACY: needs the old /srv/jammy chroot and /home/claude tree, which no longer exist; not used by
+# tools/release.sh (releases are built on the build PC, 24.04 only). Kept for reference.
 # run.sh <probe.py> [display] : run one probe inside Page (source tree) on the 22.04 machine
 P=$1; D=${2:-98}; N=$(basename $P .py)
 R=/srv/jammy

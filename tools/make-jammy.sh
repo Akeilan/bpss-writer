@@ -1,4 +1,6 @@
 #!/bin/bash
+# LEGACY: needs the old /srv/jammy chroot and /home/claude tree, which no longer exist; not used by
+# tools/release.sh (releases are built on the build PC, 24.04 only). Kept for reference.
 # Rebuild the 22.04 test machine at /srv/jammy from the Ubuntu archive.
 set -e
 export DEBIAN_FRONTEND=noninteractive
