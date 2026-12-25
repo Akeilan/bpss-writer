@@ -1,16 +1,21 @@
 import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
 exec(open(TESTS + "/word/wc.py").read())
 # SR-34: Ctrl+S over an .odt/.doc/.rtf runs the compatibility check Save As runs, and an .odt's
-# tracked changes open as tracked changes. Everything is written in a fresh temporary folder.
+# tracked changes open as tracked changes. SR-76: a document with a password to open is not
+# written to a format without encryption unasked, and the versions kept without the password go
+# when it is encrypted. Everything is written in a fresh temporary folder.
 import os
 import tempfile
 import zipfile
 
 from bpss_writer import compat as C
+from bpss_writer import docprotect as DP
+from bpss_writer.native import encryption as ENC
 
 ROOT = tempfile.mkdtemp(prefix="bpss-n60-")
 MSG = []
 win.dialogs.message = lambda text, *a, **k: MSG.append(text)
+OLE = bytes.fromhex("D0CF11E0A1B11AE1")
 
 CONTENT = '''<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
@@ -81,6 +86,52 @@ def ctrl_s_over_odt_runs_the_compatibility_check():
     E.ed.mark_saved()
 
 
+def encrypted_document_not_saved_plain_unasked():
+    win.new_document(); yield 1.0
+    fresh(); yield 0.2
+    E.ed.type_text("Secret words in the document.")
+    E.view.after_edit()
+    path = os.path.join(ROOT, "secret.docx")
+    check("saved as .docx", win.save_to(path)); yield 0.3
+    # a few saves keep plain versions of it
+    for word in ("One. ", "Two. "):
+        E.ed.type_text(word)
+        E.view.after_edit()
+        win.save(); yield 0.3
+    had = len(DP.versions(win.app, path))
+    check("plain versions were kept before encrypting", had >= 1, had)
+    answers = ["pw-60", "pw-60"]
+    win.dialogs.ask_password = lambda *a, **k: answers.pop(0) if answers else None
+    MSG.clear()
+    win.encrypt_dialog(); yield 0.5
+    check("encrypted", read(path)[:8] == OLE)
+    check("the plain versions are gone", DP.versions(win.app, path) == [], DP.versions(win.app, path))
+    check("it says they were deleted", any("deleted" in m for m in MSG), MSG)
+    # a save keeps a version again, and that one is a copy of the encrypted file
+    E.ed.type_text("Three. ")
+    E.view.after_edit()
+    win.save(); yield 0.3
+    vs = DP.versions(win.app, path)
+    check("versions kept after encrypting are encrypted", vs and all(read(v[1])[:8] == OLE for v in vs),
+          [read(v[1])[:8] for v in vs])
+    # Save As .odt / .rtf: asked first; No writes nothing
+    asked = []
+    for fmt in ("odt", "rtf", "txt"):
+        out = os.path.join(ROOT, "secret." + fmt)
+        win.dialogs.confirm = lambda text, *a, **k: (asked.append(text), False)[1]
+        ok = win.save_to(out); yield 0.3
+        check("%s: refused without a yes" % fmt, ok is False and not os.path.exists(out), (ok, os.path.exists(out)))
+    check("the question names the password", asked and all("password" in t for t in asked), asked)
+    check("still encrypted with it after refusing", E.password == "pw-60")
+    # Yes: written plain, and the document's own file no longer has a password
+    win.dialogs.confirm = lambda text, *a, **k: True
+    out = os.path.join(ROOT, "secret.odt")
+    ok = win.save_to(out); yield 1.0
+    check("yes: saved as .odt", ok and os.path.exists(out), ok)
+    check("the document no longer claims a password", not E.password, E.password)
+    E.ed.mark_saved()
+
+
 def ctrl_s_over_rtf_runs_the_check_too():
     win.new_document(); yield 1.0
     fresh(); yield 0.2
@@ -103,5 +154,5 @@ def ctrl_s_over_rtf_runs_the_check_too():
 
 
 run_scenarios(odt_tracked_changes_open_as_tracked_changes, ctrl_s_over_odt_runs_the_compatibility_check,
-              ctrl_s_over_rtf_runs_the_check_too,
+              encrypted_document_not_saved_plain_unasked, ctrl_s_over_rtf_runs_the_check_too,
               outfile=os.path.join(ROOT, "results.txt"))

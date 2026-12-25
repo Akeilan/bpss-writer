@@ -11,6 +11,9 @@ from .ribbon import Ribbon
 from .statusbar import StatusBar
 from . import icons
 
+# formats that can carry Encrypt with Password
+ENCRYPTABLE = ("docx", "docm", "dotx")
+
 
 class DocWindow(Gtk.ApplicationWindow):
     def __init__(self, app, path=None, template=None):
@@ -525,6 +528,8 @@ class DocWindow(Gtk.ApplicationWindow):
         from . import compat
         if not compat.check_before_save(self, fmt):
             return False
+        if not self.confirm_unencrypted(fmt):
+            return False
         self.keep_version_of(self.engine.path)
         ok = self.engine.save()
         self._after_save(ok)
@@ -542,6 +547,8 @@ class DocWindow(Gtk.ApplicationWindow):
         from . import compat
         if not compat.check_before_save(self, fmt):
             return False
+        if not self.confirm_unencrypted(fmt):
+            return False
         if fmt in ("txt",) and not self.dialogs.confirm(
                 "Saving as plain text will lose all formatting, pictures and objects. "
                 "Do you want to continue?", yes="OK", no="Cancel"):
@@ -557,6 +564,9 @@ class DocWindow(Gtk.ApplicationWindow):
                                  kind="error")
             return False
         if keep:
+            if ok and fmt not in ENCRYPTABLE:
+                # the document's own file is now one without the password (confirmed above)
+                self.engine.password = None
             self._after_save(ok)
             if ok:
                 self.app.add_recent(path)
@@ -565,6 +575,19 @@ class DocWindow(Gtk.ApplicationWindow):
         elif not ok:
             self.dialogs.message("The document couldn't be saved.", kind="error")
         return ok
+
+    def confirm_unencrypted(self, fmt):
+        """A document with a password to open, about to be written in a format that cannot carry
+        the encryption (SR-76): ask first. True to go on."""
+        if not getattr(self.engine, "password", None) or fmt in ENCRYPTABLE:
+            return True
+        name = {"pdf": "A PDF", "txt": "A plain text file", "html": "A web page", "htm": "A web page",
+                "epub": "An EPUB book"}.get(fmt, "A .%s file" % fmt)
+        return self.dialogs.confirm(
+            "This document is protected with a password to open. %s can't be encrypted, so it "
+            "will be saved without the password and anyone who has the file can read it.\n\n"
+            "Do you want to save it unencrypted?" % name,
+            yes="Save Unencrypted", no="Cancel", title="Encrypted Document")
 
     # 3-D models (W4-01)
     def act_insert_3d_model(self, path=None):
@@ -714,7 +737,18 @@ class DocWindow(Gtk.ApplicationWindow):
         ok = self.engine.save_as(self.engine.path, self.engine.format, password=pw or None)
         self._after_save(ok)
         if ok and pw:
-            d.message("The document is now encrypted. You'll need the password to open it.")
+            # the versions kept so far are copies without this password (plain ones from before
+            # it was encrypted): they go, rather than leave the text readable beside the file
+            # (SR-76). Versions kept from now on are copies of the encrypted file.
+            gone = 0
+            try:
+                from . import docprotect
+                gone = docprotect.forget_versions(self.app, self.engine.path)
+            except Exception as e:      # noqa: BLE001
+                print("versions:", e)
+            d.message("The document is now encrypted. You'll need the password to open it." +
+                      ("\n\n%d earlier version%s kept without the password %s deleted." % (
+                          gone, "" if gone == 1 else "s", "was" if gone == 1 else "were") if gone else ""))
         elif ok:
             d.message("The password was removed. The document opens without one now.")
 
