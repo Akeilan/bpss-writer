@@ -11,4 +11,18 @@ command -v cargo >/dev/null || for d in /usr/lib/rust-*/bin "$HOME/.cargo/bin"; 
 PC=$(mktemp -d)
 sed 's/^Version:.*/Version: 24.3.18/' "$(pkg-config --variable=pcfiledir freetype2)/freetype2.pc" > "$PC/freetype2.pc"
 cd "$(dirname "$0")"
+# The engine is published: panic messages and debug paths would otherwise carry the build
+# machine's home folder (/home/<user>/.cargo/registry/..., the checkout's own path). Map them to
+# neutral prefixes. The most specific prefix goes last (rustc applies the last match first).
+CH="${CARGO_HOME:-$HOME/.cargo}"
+REPO="$(cd .. && pwd)"
+REMAP="--remap-path-prefix=$HOME=/home --remap-path-prefix=$CH=/cargo --remap-path-prefix=$REPO=/build"
+export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }$REMAP"
 PKG_CONFIG_PATH="$PC" cargo build --release --features python "$@"
+# Fail rather than ship a binary that still names the build machine's home folder.
+SO=target/release/libbpss_core.so
+if [ -f "$SO" ] && strings "$SO" | grep -q "$HOME/"; then
+  echo "error: $SO still carries $HOME paths:" >&2
+  strings "$SO" | grep "$HOME/" | head -5 >&2
+  exit 1
+fi

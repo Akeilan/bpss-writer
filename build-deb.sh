@@ -34,6 +34,11 @@ if [ -f "$CORE_SO" ]; then
     echo "build it (core/build-jammy.sh) before packaging" >&2; exit 1; }
   install -Dm644 "$CORE_SO" "$ROOT/usr/lib/bpss-writer/bpss_core.so"
   strip --strip-unneeded "$ROOT/usr/lib/bpss-writer/bpss_core.so"
+  # SR-50: the published engine must not name the build machine's home folder
+  if strings "$ROOT/usr/lib/bpss-writer/bpss_core.so" | grep -q '/home/'; then
+    echo "the engine binary carries /home/ paths; rebuild it with core/build-jammy.sh" >&2
+    exit 1
+  fi
   ARCH=amd64
 fi
 
