@@ -205,6 +205,10 @@ pub struct Editor {
     /// more selected stretches besides anchor..caret (Select All Text With Similar
     /// Formatting, Select All N Instances): formatting goes to each
     pub extra_sel: Vec<(Pos, Pos)>,
+    /// files LINK and INCLUDETEXT fields may read, as the user confirmed them for an update
+    /// (SR-60b): any other file named by such a field is never opened, so a document cannot
+    /// read files behind the user's back when its fields are updated
+    pub linked_files: Vec<String>,
 }
 
 /// The text the caret is in.
@@ -247,7 +251,7 @@ pub use search::FindOpts;
 pub use math::MathInfo;
 pub use comments::CommentInfo;
 pub use review::{Change, ChangeKind};
-pub use fields::{FieldInfo, parse_instr, format_date};
+pub use fields::{FieldInfo, parse_instr, format_date, linked_source};
 pub use objects::ObjInfo;
 
 impl Editor {
@@ -285,6 +289,7 @@ impl Editor {
             pending_parts: Vec::new(),
             settings_before: None,
             extra_sel: Vec::new(),
+            linked_files: Vec::new(),
         };
         e.track = e.doc.settings.track_revisions;
         e.relayout();

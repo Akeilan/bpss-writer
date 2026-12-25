@@ -885,3 +885,34 @@ fn a_picture_in_a_header_belongs_to_the_header() {
     let i = r.doc.parts.iter().position(|p| p.name == hdr).unwrap();
     assert!(r.doc.parts[i].images.contains_key(&rid), "reopened, the header still shows it");
 }
+
+/// SR-60b: an update never reads the file a LINK / INCLUDETEXT field names unless the user
+/// allowed that file for it.
+#[test]
+fn linked_fields_read_only_allowed_files() {
+    let dir = std::env::temp_dir().join(format!("bpss-sr60b-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let src = dir.join("source.docx");
+    let mut s = blank();
+    s.type_text("Secret words from elsewhere");
+    std::fs::write(&src, s.doc.write().unwrap()).unwrap();
+    let path = src.to_str().unwrap().to_string();
+
+    let mut e = blank();
+    e.insert_field(&format!("INCLUDETEXT \"{path}\""), "old result");
+    let result = |e: &Editor| {
+        let f = e.all_fields().into_iter().find(|f| f.kind() == "INCLUDETEXT").unwrap();
+        e.field_result(&f)
+    };
+    assert_eq!(result(&e), "old result");
+    assert_eq!(e.linked_sources(true), vec![path.clone()]);
+    e.update_fields(true);
+    assert_eq!(result(&e), "old result", "an update the user did not confirm leaves the field alone");
+    e.linked_files = vec!["/some/other/file.docx".into()];
+    e.update_fields(true);
+    assert_eq!(result(&e), "old result", "only the confirmed files are read");
+    e.linked_files = vec![path.clone()];
+    e.update_fields(true);
+    assert_eq!(result(&e), "Secret words from elsewhere", "a confirmed file is read");
+    let _ = std::fs::remove_dir_all(&dir);
+}

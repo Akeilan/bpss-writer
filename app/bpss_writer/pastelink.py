@@ -63,8 +63,40 @@ def at_caret(win):
     return ed is not None and ed.field_at_caret("LINK") is not None
 
 
+def confirm_sources(win, all_fields):
+    """Before an update the user asked for: the files the LINK and INCLUDETEXT fields it
+    touches would read, named for the user to allow (SR-60b). Only the allowed ones are read;
+    no update ever opens another file without this question. Returns the allowed files."""
+    ed = win.engine.ed
+    try:
+        files = list(ed.linked_sources(all_fields))
+    except AttributeError:
+        return []
+    if not files:
+        ed.allow_linked([])
+        return []
+    shown = "\n".join("  " + f for f in files[:10]) + ("\n  \u2026" if len(files) > 10 else "")
+    if len(files) == 1:
+        text = "This update reads text from another file:\n\n%s\n\nRead it?" % shown
+    else:
+        text = "This update reads text from %d other files:\n\n%s\n\nRead them?" % (len(files), shown)
+    ok = win.dialogs.confirm(text, yes="Read", no="Don\u2019t Read", title="Update Linked Text")
+    ed.allow_linked(files if ok else [])
+    return files if ok else []
+
+
+def update_fields(win, all_fields):
+    """Update fields as the user asked, linked files read only once confirmed."""
+    ed = win.engine.ed
+    confirm_sources(win, all_fields)
+    try:
+        return ed.update_fields(all_fields)
+    finally:
+        ed.allow_linked([])
+
+
 def update(win):
     """Update Link: the links in the selection (all of them if there is none)."""
     ed = win.engine.ed
-    ed.update_fields(not ed.has_selection() and not at_caret(win))
+    update_fields(win, not ed.has_selection() and not at_caret(win))
     win.engine.view.after_edit()

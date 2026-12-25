@@ -35,6 +35,17 @@ pub struct Instr {
     pub switches: Vec<(char, Option<String>)>,
 }
 
+/// The file a LINK or INCLUDETEXT field reads, as the field names it.
+pub fn linked_source(instr: &str) -> Option<String> {
+    let ins = parse_instr(instr);
+    let path = match ins.kind.as_str() {
+        "LINK" => ins.args.get(1)?.clone(),
+        "INCLUDETEXT" => ins.args.first()?.clone(),
+        _ => return None,
+    };
+    Some(path.replace("\\\\", "\\"))
+}
+
 pub fn parse_instr(s: &str) -> Instr {
     let mut toks: Vec<(String, bool)> = Vec::new();
     let cs: Vec<char> = s.chars().collect();
@@ -637,6 +648,10 @@ impl Editor {
                     (ins.args.first()?.clone(), ins.args.get(1).cloned())
                 };
                 let path = path.replace("\\\\", "\\");
+                if !self.linked_files.iter().any(|p| *p == path) {
+                    // not confirmed by the user for this update: the result stays as it is
+                    return None;
+                }
                 let Ok(doc) = crate::document::Document::open_path(&path) else {
                     return Some("Error! Not a valid filename.".into());
                 };
@@ -799,6 +814,23 @@ impl Editor {
         }
     }
 
+    /// The files the LINK and INCLUDETEXT fields an update would touch read from (all of
+    /// them, or those touching the selection), for the user to confirm first (SR-60b).
+    pub fn linked_sources(&self, all: bool) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for f in self.all_fields() {
+            if !(all || self.field_selected(&f)) {
+                continue;
+            }
+            if let Some(p) = linked_source(&f.instr) {
+                if !out.contains(&p) {
+                    out.push(p);
+                }
+            }
+        }
+        out
+    }
+
     /// Update fields: all of them, or those touching the selection. Tables
     /// of contents are rebuilt. Returns how many changed.
     pub fn update_fields(&mut self, all: bool) -> usize {
@@ -930,7 +962,15 @@ impl Editor {
     pub fn insert_field_now(&mut self, instr: &str) {
         let mut seq = HashMap::new();
         let at = if instr.trim_start().starts_with('=') { Some(self.caret.para) } else { None };
+        // a LINK or INCLUDETEXT inserted now names its file itself: that one may be read
+        let own = linked_source(instr).filter(|p| !self.linked_files.contains(p));
+        if let Some(p) = &own {
+            self.linked_files.push(p.clone());
+        }
         let v = self.evaluate_field(instr, at, &mut seq).unwrap_or_default();
+        if let Some(p) = &own {
+            self.linked_files.retain(|x| x != p);
+        }
         self.insert_field(instr, &v);
         if matches!(parse_instr(instr).kind.as_str(), "PAGE" | "PAGEREF" | "SEQ" | "NUMPAGES") {
             self.update_fields(true);

@@ -1569,6 +1569,18 @@ impl PyEditor {
         n
     }
 
+    /// The files the LINK / INCLUDETEXT fields an update would touch read from (SR-60b).
+    #[pyo3(signature = (all=false))]
+    fn linked_sources(&self, all: bool) -> Vec<String> {
+        self.ed.linked_sources(all)
+    }
+
+    /// The files linked fields may read on the next updates (the ones the user confirmed);
+    /// an empty list allows none.
+    fn allow_linked(&mut self, files: Vec<String>) {
+        self.ed.linked_files = files;
+    }
+
     /// Insert a field (its instruction) at the caret, with its result.
     fn insert_field_now(&mut self, instr: &str) {
         self.ed.insert_field_now(instr);

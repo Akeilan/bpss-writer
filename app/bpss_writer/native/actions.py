@@ -204,7 +204,8 @@ class NativeActions(Actions):
 
     # ------------------------------------------------------------ fields
     def do_update_fields(self):
-        n = self.ed.update_fields(False)
+        from .. import pastelink
+        n = pastelink.update_fields(self.win, False)
         # a field typed as its code (Ctrl+F9) shows its result once worked out
         n += self.ed.show_results_here()
         from . import refs
