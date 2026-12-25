@@ -103,7 +103,7 @@ if [ "$1" = "configure" ]; then
   command -v update-desktop-database >/dev/null && update-desktop-database -q /usr/share/applications || true
   command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
   command -v fc-cache >/dev/null && fc-cache -s >/dev/null 2>&1 || true
-  /usr/bin/python3 -m compileall -q /usr/lib/bpss-writer >/dev/null 2>&1 || true
+  /usr/bin/python3 -I -m compileall -q /usr/lib/bpss-writer >/dev/null 2>&1 || true
 fi
 exit 0
 PI

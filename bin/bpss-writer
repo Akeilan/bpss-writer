@@ -1,6 +1,15 @@
 #!/bin/sh
 # Word Processor launcher
+# Python runs isolated (-I): "python3 -m" would otherwise put the current folder first on the
+# module path, so a file named like one of ours (or like any standard module) in the folder
+# Writer was started from would be imported in place of the real one. The module path is set
+# inside instead: our own folder, then whatever PYTHONPATH already held (empty entries, which
+# mean the current folder, are dropped).
 export BPSS_SHARE=/usr/share/bpss-writer
-PYTHONPATH=/usr/lib/bpss-writer${PYTHONPATH:+:$PYTHONPATH}
-export PYTHONPATH
-exec "${BPSS_PYTHON:-/usr/bin/python3}" -m bpss_writer "$@"
+BPSS_PYTHONPATH=/usr/lib/bpss-writer${PYTHONPATH:+:$PYTHONPATH}
+export BPSS_PYTHONPATH
+exec "${BPSS_PYTHON:-/usr/bin/python3}" -I -c '
+import os, runpy, sys
+sys.path[:0] = [p for p in os.environ.pop("BPSS_PYTHONPATH", "").split(":") if p and p != "."]
+runpy.run_module("bpss_writer", run_name="__main__", alter_sys=True)
+' "$@"
