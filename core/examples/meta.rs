@@ -7,7 +7,7 @@ fn main() {
     let mut z = zip::ZipArchive::new(f).unwrap();
     for i in 0..z.len() {
         let mut e = z.by_index(i).unwrap();
-        let name = e.name().to_string();
+        let name = e.name().unwrap().into_owned();
         let lower = name.to_lowercase();
         if !(lower.ends_with(".emf") || lower.ends_with(".wmf")) {
             continue;

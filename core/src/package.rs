@@ -128,6 +128,12 @@ impl Package {
         if zip.len() > MAX_ENTRIES {
             return Err(PkgError::Zip(format!("{} parts in one package", zip.len())));
         }
+        // Every part is read from its central directory entry, so a package whose local
+        // headers say something else (another name, size, method or CRC), whose entries
+        // overlap, that names a part twice, or that hides a local header the directory does
+        // not list ("zip cloaking", GHSA-m665-v7pm-7grj) is refused rather than read one way
+        // here and another way by some other tool.
+        zip.validate_header_consistency().map_err(|e| PkgError::Zip(e.to_string()))?;
         let mut entries = Vec::with_capacity(zip.len());
         let mut total: u64 = 0;
         for i in 0..zip.len() {
@@ -135,7 +141,7 @@ impl Package {
             if f.is_dir() {
                 continue;
             }
-            let name = f.name().to_string();
+            let name = f.name().map_err(|e| PkgError::Zip(e.to_string()))?.into_owned();
             // no path tricks inside the package
             if name.contains("..") {
                 continue;
