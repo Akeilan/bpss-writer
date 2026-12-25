@@ -20,6 +20,10 @@ fn f32le(b: &[u8], o: usize) -> f64 {
     f32::from_bits(u32le(b, o)) as f64
 }
 
+/// The most graphics objects (pens, brushes, fonts) one metafile may hold at a time. WMF counts
+/// them in 16 bits; EMF allows 32 but no real picture comes near this.
+const MAX_OBJECTS: usize = 65_536;
+
 /// Is this a metafile we can draw?
 pub fn is_metafile(b: &[u8]) -> bool {
     is_emf(b) || is_wmf(b)
@@ -573,6 +577,11 @@ impl<'a> Player<'a> {
 
     // ------------------------------------------------------------ objects
     fn put_obj(&mut self, i: usize, o: Obj) {
+        // the object table: an index past MAX_OBJECTS is a broken record, not a reason to grow
+        // the table to billions of entries
+        if i >= MAX_OBJECTS {
+            return;
+        }
         if self.objs.len() <= i {
             self.objs.resize(i + 1, None);
         }
@@ -1282,6 +1291,8 @@ fn dib_surface(data: &[u8], bmi: usize, bits: usize) -> Option<cairo::ImageSurfa
     }
     let top_down = h < 0;
     let h = h.unsigned_abs() as i32;
+    // the colour table's size as the header gives it (up to 2^32 entries): it decides where the
+    // pixels start, so it is kept for that, but no more than 2^bpp entries are ever read
     let ncolors = if bpp <= 8 { if used > 0 { used as usize } else { 1usize << bpp } } else { 0 };
     let entry = if hs == 12 { 3 } else { 4 };
     let mut pal_at = bmi + hs;
@@ -1294,7 +1305,7 @@ fn dib_surface(data: &[u8], bmi: usize, bits: usize) -> Option<cairo::ImageSurfa
     } else if bpp == 16 {
         masks = (0x7C00, 0x03E0, 0x001F);
     }
-    let palette: Vec<u32> = (0..ncolors)
+    let palette: Vec<u32> = (0..ncolors.min(1usize << bpp.min(8)))
         .map(|i| {
             let o = pal_at + i * entry;
             ((data.get(o + 2).copied().unwrap_or(0) as u32) << 16)

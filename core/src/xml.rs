@@ -102,6 +102,11 @@ pub fn escape_attr(s: &str, out: &mut String) {
     }
 }
 
+/// The deepest elements may nest. Walking the tree (writing it out, copying it, laying it out)
+/// recurses once per level, so a file nested deeper than this would exhaust the stack; real
+/// documents stay far below it (a table cell inside a table adds three levels).
+pub const MAX_DEPTH: usize = 1024;
+
 impl XmlDoc {
     pub fn parse(bytes: &[u8]) -> Result<XmlDoc, XmlError> {
         let mut reader = Reader::from_reader(bytes);
@@ -122,6 +127,9 @@ impl XmlDoc {
                     if stack.is_empty() {
                         doc.root = id;
                         have_root = true;
+                    }
+                    if stack.len() >= MAX_DEPTH {
+                        return Err(XmlError(format!("elements nested more than {MAX_DEPTH} deep")));
                     }
                     stack.push(id);
                 }

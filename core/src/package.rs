@@ -11,7 +11,16 @@ pub enum PkgError {
     Zip(String),
     Xml(XmlError),
     Missing(String),
+    /// a part (named) that unpacks to more than the package limits allow
+    TooLarge(String),
 }
+
+/// The most one part of a package may unpack to (a video or a large picture fits).
+pub const MAX_PART: u64 = 512 << 20;
+/// The most a whole package may unpack to.
+pub const MAX_TOTAL: u64 = 1 << 30;
+/// The most parts one package may hold.
+pub const MAX_ENTRIES: usize = 100_000;
 
 impl std::fmt::Display for PkgError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -20,6 +29,8 @@ impl std::fmt::Display for PkgError {
             PkgError::Zip(e) => write!(f, "not a valid document package: {}", e),
             PkgError::Xml(e) => write!(f, "{}", e),
             PkgError::Missing(p) => write!(f, "the document has no {}", p),
+            PkgError::TooLarge(p) => write!(f, "the document is too large to open: its part {} unpacks to more than {} MB \
+                                                (or the whole file to more than {} MB)", p, MAX_PART >> 20, MAX_TOTAL >> 20),
         }
     }
 }
@@ -61,7 +72,11 @@ pub const REL_OFFICE_DOC: &str =
 impl Package {
     pub fn open(bytes: &[u8]) -> Result<Package, PkgError> {
         let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|e| PkgError::Zip(e.to_string()))?;
+        if zip.len() > MAX_ENTRIES {
+            return Err(PkgError::Zip(format!("{} parts in one package", zip.len())));
+        }
         let mut entries = Vec::with_capacity(zip.len());
+        let mut total: u64 = 0;
         for i in 0..zip.len() {
             let mut f = zip.by_index(i).map_err(|e| PkgError::Zip(e.to_string()))?;
             if f.is_dir() {
@@ -73,8 +88,20 @@ impl Package {
                 continue;
             }
             let deflate = f.compression() != zip::CompressionMethod::Stored;
-            let mut raw = Vec::with_capacity(f.size() as usize);
-            f.read_to_end(&mut raw)?;
+            // a part may not unpack to more than MAX_PART, nor the whole package to more than
+            // MAX_TOTAL: checked against the size the entry declares and again against what
+            // it actually unpacks to, since the declared size can be anything
+            let declared = f.size();
+            if declared > MAX_PART || total.saturating_add(declared) > MAX_TOTAL {
+                return Err(PkgError::TooLarge(name));
+            }
+            let mut raw = Vec::with_capacity(declared as usize);
+            let room = MAX_PART.min(MAX_TOTAL - total);
+            (&mut f).take(room + 1).read_to_end(&mut raw)?;
+            if raw.len() as u64 > room {
+                return Err(PkgError::TooLarge(name));
+            }
+            total += raw.len() as u64;
             entries.push(Entry { name, raw, deflate });
         }
         Ok(Package { entries, xml: HashMap::new(), dirty: Default::default() })
