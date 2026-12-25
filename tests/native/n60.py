@@ -1,0 +1,107 @@
+import os as _o; TESTS = _o.environ.get("BPSS_WRITER_TESTS") or (lambda f: f(f, _o.path.dirname(_o.path.abspath(_o.environ.get("BPSS_TEST_SCRIPT", "./x")))))(lambda f, d: d if _o.path.exists(_o.path.join(d, "common.py")) or d in ("/", "") else f(f, _o.path.dirname(d))); exec(open(TESTS + "/common.py").read())
+exec(open(TESTS + "/word/wc.py").read())
+# SR-34: Ctrl+S over an .odt/.doc/.rtf runs the compatibility check Save As runs, and an .odt's
+# tracked changes open as tracked changes. Everything is written in a fresh temporary folder.
+import os
+import tempfile
+import zipfile
+
+from bpss_writer import compat as C
+
+ROOT = tempfile.mkdtemp(prefix="bpss-n60-")
+MSG = []
+win.dialogs.message = lambda text, *a, **k: MSG.append(text)
+
+CONTENT = '''<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+ xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/"
+ office:version="1.2"><office:body><office:text>
+<text:tracked-changes text:track-changes="true">
+<text:changed-region text:id="ct1"><text:insertion><office:change-info><dc:creator>Alice Editor</dc:creator>
+<dc:date>2026-12-01T10:00:00</dc:date></office:change-info></text:insertion></text:changed-region>
+<text:changed-region text:id="ct2"><text:deletion><office:change-info><dc:creator>Bob Reviewer</dc:creator>
+<dc:date>2026-12-02T11:00:00</dc:date></office:change-info><text:p>removed words</text:p></text:deletion></text:changed-region>
+<text:changed-region text:id="ct3"><text:insertion><office:change-info><dc:creator>Alice Editor</dc:creator>
+<dc:date>2026-12-03T12:00:00</dc:date></office:change-info></text:insertion></text:changed-region>
+</text:tracked-changes>
+<text:p>Kept start <text:change-start text:change-id="ct1"/>added text<text:change-end text:change-id="ct1"/> kept end.</text:p>
+<text:p>Before <text:change text:change-id="ct2"/>after.</text:p>
+<text:p>Span <text:change-start text:change-id="ct3"/>across</text:p>
+<text:p>two paragraphs<text:change-end text:change-id="ct3"/> done.</text:p>
+</office:text></office:body></office:document-content>'''
+
+
+def make_odt(path):
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("mimetype", "application/vnd.oasis.opendocument.text", compress_type=zipfile.ZIP_STORED)
+        z.writestr("content.xml", CONTENT)
+
+
+def read(path):
+    with open(path, "rb") as fh:
+        return fh.read()
+
+
+def odt_tracked_changes_open_as_tracked_changes():
+    path = os.path.join(ROOT, "tracked.odt")
+    make_odt(path)
+    win.open_file(path); yield 1.5
+    ch = E.ed.changes()
+    kinds = [(c[0], c[1], c[6]) for c in ch]
+    check("an insertion by its author", any(k[1] == "Alice Editor" and "added text" in k[2] for k in kinds), kinds)
+    check("a deletion by its author, with what it took out",
+          any(k[1] == "Bob Reviewer" and "removed words" in k[2] for k in kinds), kinds)
+    check("an insertion across two paragraphs is tracked in both",
+          any("across" in k[2] for k in kinds) and any("two paragraphs" in k[2] for k in kinds), kinds)
+    types = {c[0] for c in ch}
+    check("both kinds", len(types) >= 2, types)
+    check("dates kept", any(c[2].startswith("2026-12-02") for c in ch), [c[2] for c in ch])
+    E.ed.mark_saved()
+
+
+def ctrl_s_over_odt_runs_the_compatibility_check():
+    path = os.path.join(ROOT, "check.odt")
+    make_odt(path)
+    win.open_file(path); yield 1.5
+    before = read(path)
+    calls = []
+    real = C.dialog
+    C.dialog = lambda w, fmt=None, saving=False: (calls.append((fmt, saving)), False)[1]
+    try:
+        E.ed.type_text("x")
+        E.view.after_edit(); yield 0.2
+        ok = win.save(); yield 0.3
+        check("Ctrl+S asked the checker (tracked changes are lost in .odt)", calls == [("odt", True)], calls)
+        check("cancelled in the checker: not saved", ok is False and read(path) == before)
+        C.dialog = lambda w, fmt=None, saving=False: (calls.append((fmt, saving)), True)[1]
+        ok = win.save(); yield 0.5
+        check("Continue in the checker: saved", ok and read(path) != before, ok)
+    finally:
+        C.dialog = real
+    E.ed.mark_saved()
+
+
+def ctrl_s_over_rtf_runs_the_check_too():
+    win.new_document(); yield 1.0
+    fresh(); yield 0.2
+    E.ed.type_text("Plain words.")
+    E.view.after_edit()
+    path = os.path.join(ROOT, "plain.rtf")
+    win.dialogs.confirm = lambda text, *a, **k: True
+    check("saved as .rtf", win.save_to(path)); yield 0.5
+    seen = []
+    real = C.check_before_save
+    C.check_before_save = lambda w, fmt: (seen.append(fmt), True)[1]
+    try:
+        E.ed.type_text(" More.")
+        E.view.after_edit()
+        win.save(); yield 0.5
+    finally:
+        C.check_before_save = real
+    check("Ctrl+S over .rtf goes through the check", seen == ["rtf"], seen)
+    E.ed.mark_saved()
+
+
+run_scenarios(odt_tracked_changes_open_as_tracked_changes, ctrl_s_over_odt_runs_the_compatibility_check,
+              ctrl_s_over_rtf_runs_the_check_too,
+              outfile=os.path.join(ROOT, "results.txt"))

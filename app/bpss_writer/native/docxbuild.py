@@ -296,6 +296,7 @@ class _Writer:
         self.obj_id = 1
         self.bm_id = 0
         self.bm_ids = {}
+        self.rev_id = 900000
         self.headers = 0
         self.footers = 0
         self.overrides = []
@@ -303,6 +304,28 @@ class _Writer:
     # ---- runs
     def runs(self, part, runs, out):
         for r in runs:
+            rev = r.get("rev")
+            if rev:
+                # a tracked change (from an .odt's text:tracked-changes, SR-34): the run as it is,
+                # inside w:ins or w:del; deleted text is w:delText
+                inner = []
+                self._run(part, r, inner)
+                body = "".join(inner)
+                kind, info = rev
+                if kind == "del":
+                    body = (body.replace("<w:t ", "<w:delText ").replace("<w:t>", "<w:delText>")
+                            .replace("</w:t>", "</w:delText>")
+                            .replace("<w:instrText ", "<w:delInstrText ").replace("</w:instrText>", "</w:delInstrText>"))
+                tag = "w:del" if kind == "del" else "w:ins"
+                self.rev_id += 1
+                date = ' w:date="%s"' % esc(info["date"]) if info.get("date") else ""
+                out.append('<%s w:id="%d" w:author="%s"%s>%s</%s>' % (
+                    tag, self.rev_id, esc(info.get("author") or "Unknown"), date, body, tag))
+            else:
+                self._run(part, r, out)
+
+    def _run(self, part, r, out):
+        for r in (r,):
             t = r["t"]
             rp = rpr_xml(r.get("rpr", {}), r.get("cstyle"))
             if t == "text":

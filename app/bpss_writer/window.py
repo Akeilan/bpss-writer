@@ -520,6 +520,11 @@ class DocWindow(Gtk.ApplicationWindow):
         if self.read_only:
             self.dialogs.message("This document is read-only. Use Save As to save a copy.")
             return self.save_as()
+        # saving over a .doc, .rtf or .odt loses what Save As to it would: the same check (SR-34)
+        fmt = {"dot": "doc"}.get(self.engine.format, self.engine.format)
+        from . import compat
+        if not compat.check_before_save(self, fmt):
+            return False
         self.keep_version_of(self.engine.path)
         ok = self.engine.save()
         self._after_save(ok)

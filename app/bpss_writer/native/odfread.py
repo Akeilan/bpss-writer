@@ -351,6 +351,12 @@ class Reader:
         self.tabs_relative = True
         self.extra_after = []
         self.in_master = False
+        # tracked changes (SR-34): text:changed-region by id, the insertion open now and where
+        # its runs started ((run list, index); None list: the start of the next paragraph)
+        self.changes = {}
+        self.rev_open = None
+        self.rev_mark = (None, 0)
+        self._no_merge = False
 
     # ------------------------------------------------------------ style tables
     def collect(self):
@@ -682,12 +688,81 @@ class Reader:
                 if el.tag in (q("text:p"), q("text:h"), q("table:table")):
                     first = self.master_of(el)
                     break
+        if text is not None:
+            self.read_changes(text)
         sec = self.section_from_master(first)
         self.doc.sections.append(sec)
         self.cur = sec
         if text is not None:
             self.body_blocks(text, sec["blocks"], top=True)
         return self.doc
+
+    def read_changes(self, text):
+        """text:tracked-changes: each text:changed-region's kind, author, date and, for a
+        deletion, the text it took out. Format changes are not carried (Writer's model has no
+        place for them from here)."""
+        tc = text.find(q("text:tracked-changes"))
+        if tc is None:
+            return
+        for reg in tc.findall(q("text:changed-region")):
+            cid = A(reg, "text:id") or A(reg, "xml:id")
+            if not cid:
+                continue
+            for kind in ("insertion", "deletion", "format-change"):
+                el = reg.find(q("text:" + kind))
+                if el is None:
+                    continue
+                info = {"id": cid, "kind": kind, "author": "", "date": ""}
+                ci = el.find(q("office:change-info"))
+                if ci is not None:
+                    for ch in ci:
+                        if ch.tag == q("dc:creator"):
+                            info["author"] = (ch.text or "").strip()
+                        elif ch.tag == q("dc:date"):
+                            d = (ch.text or "")[:19]
+                            info["date"] = d + "Z" if d and not d.endswith("Z") else d
+                if kind == "deletion":
+                    paras = []
+                    for b in el:
+                        if b.tag in (q("text:p"), q("text:h")):
+                            paras.append(re.sub(r"[ \t\r\n]+", " ", "".join(b.itertext())))
+                        elif b.tag != q("office:change-info"):
+                            t = "".join(b.itertext())
+                            if t.strip():
+                                paras.append(re.sub(r"[ \t\r\n]+", " ", t))
+                    info["text"] = "\n".join(paras)
+                self.changes[cid] = info
+                break
+
+    def _tag_rev(self, runs, start):
+        if self.rev_open is None:
+            return
+        for r in runs[start:]:
+            if r["t"] == "link":
+                self._tag_rev(r["runs"], 0)         # w:ins goes inside the hyperlink
+            elif r["t"] not in ("cstart", "cend", "bmstart", "bmend"):
+                r.setdefault("rev", ("ins", self.rev_open))
+
+    def change_mark(self, el, runs=None):
+        """text:change-start / change-end / change in a paragraph (runs) or between them."""
+        info = self.changes.get(A(el, "text:change-id"))
+        if info is None:
+            return
+        if el.tag == q("text:change-start") and info["kind"] == "insertion":
+            self.rev_open = info
+            self.rev_mark = (runs, len(runs)) if runs is not None else (None, 0)
+            self._no_merge = True
+        elif el.tag == q("text:change-end") and self.rev_open is info:
+            if runs is not None:
+                lst, i = self.rev_mark
+                self._tag_rev(runs, i if lst is runs else 0)
+            self.rev_open = None
+            self._no_merge = True
+        elif el.tag == q("text:change") and info["kind"] == "deletion" and runs is not None:
+            if info.get("text"):
+                runs.append({"t": "text", "text": info["text"], "rpr": {}, "cstyle": None,
+                             "_ws": False, "rev": ("del", info)})
+                self._no_merge = True
 
     def read_meta(self):
         m = self.meta_root
@@ -775,6 +850,8 @@ class Reader:
                             lastb["runs"] = lastb["runs"] + [{"t": "fend"}]
             elif tag == q("text:soft-page-break"):
                 continue
+            elif tag in (q("text:change-start"), q("text:change-end"), q("text:change")):
+                self.change_mark(el)
             elif tag in (q("text:tracked-changes"), q("text:variable-decls"), q("text:sequence-decls"),
                          q("text:user-field-decls"), q("office:forms"), q("text:dde-connection-decls")):
                 continue
@@ -931,7 +1008,14 @@ class Reader:
         else:
             ppr.pop("_tabs_rel", None)
         self.ws_space = True
+        if self.rev_open is not None:
+            self.rev_mark = (p["runs"], 0)
         self.inline(el, p["runs"], rpr, None, p)
+        if self.rev_open is not None:
+            # an insertion running on past this paragraph: all of it from its start is inserted
+            lst, i = self.rev_mark
+            self._tag_rev(p["runs"], i if lst is p["runs"] else 0)
+            self.rev_mark = (None, 0)
         # trailing collapsed space
         if p["runs"] and p["runs"][-1].get("t") == "text" and p["runs"][-1].get("_ws"):
             p["runs"][-1]["text"] = p["runs"][-1]["text"].rstrip(" ")
@@ -966,11 +1050,13 @@ class Reader:
             self.ws_space = s.endswith(" ")
         else:
             self.ws_space = False
-        if runs and runs[-1]["t"] == "text" and runs[-1]["rpr"] == rpr and runs[-1].get("cstyle") == cstyle:
+        if runs and runs[-1]["t"] == "text" and runs[-1]["rpr"] == rpr and runs[-1].get("cstyle") == cstyle \
+                and not self._no_merge and not runs[-1].get("rev"):
             runs[-1]["text"] += s
             runs[-1]["_ws"] = ws
         else:
             runs.append({"t": "text", "text": s, "rpr": dict(rpr), "cstyle": cstyle, "_ws": ws})
+        self._no_merge = False
 
     def inline(self, el, runs, rpr, cstyle, para):
         self.add_text(runs, el.text, rpr, cstyle)
@@ -1049,9 +1135,10 @@ class Reader:
                     self.ws_space = False
                 else:
                     self.add_text(runs, res, rpr, cstyle, ws=False)
+            elif tag in (q("text:change"), q("text:change-start"), q("text:change-end")):
+                self.change_mark(ch, runs)
             elif tag in (q("text:soft-page-break"), q("text:reference-mark-start"),
-                         q("text:reference-mark-end"), q("text:reference-mark"), q("text:change"),
-                         q("text:change-start"), q("text:change-end"), q("text:alphabetical-index-mark"),
+                         q("text:reference-mark-end"), q("text:reference-mark"), q("text:alphabetical-index-mark"),
                          q("text:toc-mark"), q("text:toc-mark-start"), q("text:toc-mark-end"),
                          q("text:alphabetical-index-mark-start"), q("text:alphabetical-index-mark-end")):
                 pass
