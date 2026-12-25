@@ -32,7 +32,7 @@ MODES = ("grey", "picture", "glass")
 LABELS = ("Grey", "Picture", "Glass (see-through, blurred)")
 GREY = (0.902, 0.902, 0.902)
 TINT = (0.96, 0.94, 0.86, 0.18)   # glass: a little warm light over the blur
-_DEFAULT_NAME = "river.jpg"
+_DEFAULT_NAME = ""
 
 _look = None
 _listeners = []
@@ -47,21 +47,14 @@ def _file():
 
 
 def default_picture():
-    """the suite's own picture: in this app's share, or any BPSS app's."""
-    dirs = [os.path.join(v, "backdrops") for k, v in sorted(os.environ.items())
-            if k.startswith("BPSS") and k.endswith("SHARE") and v]     # BPSS_SHARE, BPSS_SLIDES_SHARE...
-    dirs += sorted(glob.glob("/usr/share/bpss*/backdrops"))
-    for d in dirs:
-        p = os.path.join(d, _DEFAULT_NAME)
-        if os.path.isfile(p):
-            return p
+    """No picture is bundled by default; users choose their own picture in Options."""
     return ""
 
 
 def load():
     global _look
     if _look is None:
-        look = {"backdrop": "picture", "picture": ""}
+        look = {"backdrop": "grey", "picture": ""}
         try:
             with open(_file(), encoding="utf-8") as f:
                 got = json.load(f)
@@ -70,7 +63,7 @@ def load():
         except (OSError, ValueError):
             pass
         if look["backdrop"] not in MODES:
-            look["backdrop"] = "picture"
+            look["backdrop"] = "grey"
         _look = look
         _watch()
     return dict(_look)

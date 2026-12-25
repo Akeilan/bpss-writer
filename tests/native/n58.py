@@ -47,11 +47,11 @@ def a():
 
     backdrop.save({"backdrop": "picture", "picture": ""})
     yield 0.6
-    check("picture: the suite's own picture is found", backdrop.picture_path().endswith("river.jpg"),
+    check("picture: no default picture is bundled", backdrop.picture_path() == "",
           backdrop.picture_path())
     x, y = field_point()
     c1 = px(x, y)
-    check("picture: the field shows it, not grey", not all(abs(v - 230) <= 2 for v in c1), c1)
+    check("picture with none chosen: falls back to grey", all(abs(v - 230) <= 2 for v in c1), c1)
     sw = E.view.get_ancestor(Gtk.ScrolledWindow)
     va = sw.get_vadjustment()
     check("the document is long enough to scroll", va.get_upper() - va.get_page_size() > 300,
@@ -60,7 +60,7 @@ def a():
     yield 0.6
     x2, y2 = field_point()
     c2 = px(x2, y2)
-    check("picture: it stays put while the pages scroll", c1 == c2, (c1, c2))
+    check("picture: stays steady while the pages scroll", c1 == c2, (c1, c2))
     va.set_value(0)
 
     backdrop.save({"backdrop": "glass", "picture": ""})
@@ -89,7 +89,7 @@ def a():
     with open(LOOK, "w", encoding="utf-8") as f:
         f.write("{not json")
     yield 2.0
-    check("a broken setting file means the default", backdrop.load()["backdrop"] == "picture",
+    check("a broken setting file means the default", backdrop.load()["backdrop"] == "grey",
           backdrop.load())
 
     if BEFORE is None:

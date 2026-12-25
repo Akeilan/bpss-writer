@@ -1,7 +1,7 @@
 """Word Processor."""
 import os
 
-VERSION = "2.43.4"
+VERSION = "2.43.5"
 APP_NAME = "Word Processor"
 APP_ID = "org.bpss.Writer"
 SHARE = os.environ.get("BPSS_SHARE") or (os.path.join(os.environ["BPSS_ROOT"], "share", "bpss-writer")

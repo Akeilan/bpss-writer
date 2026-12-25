@@ -26,21 +26,13 @@ def templates():
                      os.path.join(os.path.dirname(__file__), "..", "..", "share", "inkmath")):
             p = os.path.join(base, "templates.json")
             if os.path.exists(p):
-                # the font shapes, then shapes learnt from real handwriting
-                prior = {}
-                q = os.path.join(base, "prior.json")
-                if os.path.exists(q):
-                    with open(q) as fh:
-                        prior = json.load(fh)
-                for name, pen in (("templates.json", 0.05), ("handwriting.json", 0.0)):
+                # font shapes from the Hershey vector fonts (public domain)
+                for name, pen in (("templates.json", 0.0),):
                     q = os.path.join(base, name)
                     if os.path.exists(q):
                         with open(q) as fh:
                             for t in json.load(fh):
-                                # font shapes a little behind handwritten ones; common
-                                # symbols a little ahead of rare look-alikes
-                                bias = pen + 0.005 * prior.get(t["c"], 12.0)
-                                _templates.append((t["c"], t["n"], t["a"], t["f"], bias))
+                                _templates.append((t["c"], t["n"], t["a"], t["f"], pen))
                 break
     return _templates
 

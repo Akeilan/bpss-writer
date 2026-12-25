@@ -56,10 +56,7 @@ done
 for f in "$HERE"/share/equations/*.png; do
   install -Dm644 "$f" "$S/equations/$(basename "$f")"
 done
-install -Dm644 "$HERE/share/backdrops/river.jpg" "$S/backdrops/river.jpg"
 install -Dm644 "$HERE/share/inkmath/templates.json" "$S/inkmath/templates.json"
-install -Dm644 "$HERE/share/inkmath/handwriting.json" "$S/inkmath/handwriting.json"
-install -Dm644 "$HERE/share/inkmath/prior.json" "$S/inkmath/prior.json"
 for f in "$HERE"/share/autocorr/*.dat; do install -Dm644 "$f" "$S/autocorr/$(basename "$f")"; done
 install -Dm644 "$HERE/share/SHORTCUTS.txt" "$S/SHORTCUTS.txt"
 # ribbon icons drawn from the Colibre set (MPL 2.0 / CC BY-SA 4.0), recoloured at load
