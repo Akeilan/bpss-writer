@@ -406,13 +406,14 @@ def _write(path, parts, fonts):
             parts["[Content_Types].xml"] = parts["[Content_Types].xml"].replace(
                 b"</Types>", b'<Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-'
                 b'officedocument.wordprocessingml.fontTable+xml"/></Types>')
-    tmp = path + ".bpss-tmp"
+    from . import safefile
+    tmp = safefile.temp_for(path)
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
         first = "[Content_Types].xml"
         out.writestr(first, parts.pop(first))
         for n, v in parts.items():
             out.writestr(n, v)
-    os.replace(tmp, path)
+    safefile.replace(tmp, path)
 
 
 def _esc(s):

@@ -15,6 +15,59 @@ pub enum PkgError {
     TooLarge(String),
 }
 
+/// Write `data` as the file at `path`, safely (SR-60d): into a temporary file beside the real
+/// file (a symbolic link is followed, so the link stays a link and its target is what changes),
+/// with the old file's permissions, flushed to disk, then renamed over it and the folder flushed
+/// too. A failed save never leaves a half-written document, and a crash right after it never
+/// leaves an empty one.
+pub fn replace_file(path: &str, data: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    let target = real_target(std::path::Path::new(path));
+    let old_perm = std::fs::metadata(&target).ok().map(|m| m.permissions());
+    let dir = match target.parent() {
+        Some(d) if !d.as_os_str().is_empty() => d.to_path_buf(),
+        _ => std::path::PathBuf::from("."),
+    };
+    let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let tmp = dir.join(format!("{name}.bpss-tmp"));
+    let _ = std::fs::remove_file(&tmp);
+    let result = (|| {
+        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(&tmp)?;
+        f.write_all(data)?;
+        if let Some(p) = &old_perm {
+            f.set_permissions(p.clone())?;
+        }
+        f.sync_all()?;
+        drop(f);
+        std::fs::rename(&tmp, &target)?;
+        if let Ok(d) = std::fs::File::open(&dir) {
+            let _ = d.sync_all();
+        }
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    result
+}
+
+/// The file a path names, through any symbolic links (also one whose target doesn't exist yet).
+fn real_target(path: &std::path::Path) -> std::path::PathBuf {
+    if let Ok(p) = std::fs::canonicalize(path) {
+        return p;
+    }
+    let mut p = path.to_path_buf();
+    for _ in 0..40 {
+        match std::fs::read_link(&p) {
+            Ok(t) => {
+                p = if t.is_absolute() { t } else { p.parent().map(|d| d.join(&t)).unwrap_or(t) };
+            }
+            Err(_) => break,
+        }
+    }
+    p
+}
+
 /// The most one part of a package may unpack to (a video or a large picture fits).
 pub const MAX_PART: u64 = 512 << 20;
 /// The most a whole package may unpack to.
@@ -394,11 +447,7 @@ impl Package {
 
     pub fn save(&self, path: &str) -> Result<(), PkgError> {
         let data = self.write()?;
-        // write next to the file, then replace it: a failed save never
-        // leaves a half-written document
-        let tmp = format!("{}.bpss-tmp", path);
-        std::fs::write(&tmp, &data)?;
-        std::fs::rename(&tmp, path)?;
+        replace_file(path, &data)?;
         Ok(())
     }
 

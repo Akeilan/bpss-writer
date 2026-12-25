@@ -430,9 +430,7 @@ def write_subdoc(ed, n, master_path, confirm=None):
             if EXPANDED.match(name) or COLLAPSED.match(name):
                 other.delete_bookmark(name)
         other.set_settings_xml("w:docVars", None)
-        tmp = path + ".bpss-tmp"
-        other.save(tmp)
-        os.replace(tmp, path)
+        other.save(path)          # the engine writes it safely (SR-60d)
     finally:
         shutil.rmtree(tmpd, ignore_errors=True)
     _session_files.add(path)
@@ -520,12 +518,13 @@ def after_save(path, skip=()):
 
 
 def _rezip(path, parts):
-    tmp = path + ".bpss-tmp"
+    from . import safefile
+    tmp = safefile.temp_for(path)
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
         out.writestr("[Content_Types].xml", parts.pop("[Content_Types].xml"))
         for n, v in parts.items():
             out.writestr(n, v)
-    os.replace(tmp, path)
+    safefile.replace(tmp, path)
 
 
 def has_subdocs(path):

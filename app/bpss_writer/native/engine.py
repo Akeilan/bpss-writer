@@ -333,6 +333,10 @@ class NativeEngine(GObject.GObject):
         the document as it was. A .docx is encrypted with `password` (or "Password=..." in
         `options`), else with the password the document already has."""
         ext = (fmt or os.path.splitext(path)[1].lstrip(".") or "docx").lower()
+        # SR-60d: a symbolic link is saved through: the file it points at gets the new version
+        # (keeping its permissions), the link stays, and the document keeps the name it was given
+        from . import safefile
+        shown, path = path, safefile.real(path)
         if password is None and options and str(options).startswith("Password="):
             password = str(options)[len("Password="):]
         try:
@@ -365,8 +369,7 @@ class NativeEngine(GObject.GObject):
             except Exception as e:
                 print("properties:", e)
             if ext == "txt":
-                with open(path, "w", encoding="utf-8") as fh:
-                    fh.write("\n".join(self.plain_lines()) + "\n")
+                safefile.write(path, "\n".join(self.plain_lines()) + "\n")
                 return True
             if ext in ("html", "htm"):
                 return self._save_own(path, ext)
@@ -402,10 +405,7 @@ class NativeEngine(GObject.GObject):
                         from . import encryption
                         with open(target, "rb") as fh:
                             sealed = encryption.encrypt(fh.read(), pw)
-                        tmp = path + ".bpss-tmp"
-                        with open(tmp, "wb") as fh:
-                            fh.write(sealed)
-                        os.replace(tmp, path)
+                        safefile.write(path, sealed)
                 finally:
                     if plain_dir:
                         shutil.rmtree(plain_dir, ignore_errors=True)
@@ -417,8 +417,8 @@ class NativeEngine(GObject.GObject):
         if keep:
             # the document's own file: saved, so no longer modified (a copy leaves that as it is)
             self.mark_saved()
-            self.path = path
-            self.ed.set_file_name(os.path.abspath(path))
+            self.path = shown
+            self.ed.set_file_name(os.path.abspath(shown))
             self.is_new = False
             self.format = ext
         self._schedule_state()
@@ -447,17 +447,18 @@ class NativeEngine(GObject.GObject):
             if ext == "rtf":
                 # the whole document, as Word writes RTF (W3-01)
                 from . import rtfwrite
-                tmp = path + ".bpss-tmp"
+                from . import safefile
+                tmp = safefile.temp_for(path)
                 rtfwrite.docx_to_rtf_file(src, tmp)
-                os.replace(tmp, path)
+                safefile.replace(tmp, path)
             else:
                 try:
                     labels = dict(enumerate(self.ed.body_labels()))
                 except Exception:
                     labels = {}
                 title = os.path.splitext(os.path.basename(path))[0]
-                with open(path, "w", encoding="utf-8") as fh:
-                    fh.write(htmlexport.docx_to_html(src, title, {k: v for k, v in labels.items() if v}))
+                from . import safefile
+                safefile.write(path, htmlexport.docx_to_html(src, title, {k: v for k, v in labels.items() if v}))
             return True
         finally:
             shutil.rmtree(tmpd, ignore_errors=True)
@@ -473,9 +474,10 @@ class NativeEngine(GObject.GObject):
             try:
                 src = os.path.join(tmpd, "doc.docx")
                 self.ed.save(src)
-                tmp = path + ".bpss-tmp"
+                from . import safefile
+                tmp = safefile.temp_for(path)
                 docwrite.docx_to_doc_file(src, tmp, template=(ext == "dot"))
-                os.replace(tmp, path)
+                safefile.replace(tmp, path)
                 return True
             finally:
                 shutil.rmtree(tmpd, ignore_errors=True)
@@ -485,9 +487,10 @@ class NativeEngine(GObject.GObject):
             try:
                 src = os.path.join(tmpd, "doc.docx")
                 self.ed.save(src)
-                tmp = path + ".bpss-tmp"
+                from . import safefile
+                tmp = safefile.temp_for(path)
                 odfwrite.docx_to_odt(src, tmp)
-                os.replace(tmp, path)
+                safefile.replace(tmp, path)
                 return True
             finally:
                 shutil.rmtree(tmpd, ignore_errors=True)
@@ -505,7 +508,10 @@ class NativeEngine(GObject.GObject):
             out = os.path.join(tmpd, "doc." + ext)
             if r.returncode != 0 or not os.path.exists(out):
                 return False
-            shutil.move(out, path)
+            from . import safefile
+            tmp = safefile.temp_for(path)
+            shutil.move(out, tmp)
+            safefile.replace(tmp, path)
             return True
         finally:
             shutil.rmtree(tmpd, ignore_errors=True)

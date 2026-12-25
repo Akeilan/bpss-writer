@@ -630,9 +630,7 @@ impl Document {
 
     pub fn save(&mut self, path: &str) -> Result<(), DocError> {
         let data = self.write()?;
-        let tmp = format!("{}.bpss-tmp", path);
-        std::fs::write(&tmp, &data).map_err(|e| DocError(e.to_string()))?;
-        std::fs::rename(&tmp, path).map_err(|e| DocError(e.to_string()))?;
+        crate::package::replace_file(path, &data).map_err(|e| DocError(e.to_string()))?;
         Ok(())
     }
 
