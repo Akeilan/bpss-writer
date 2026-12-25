@@ -3,6 +3,7 @@
 # scenarios and the theme audit, on a machine that has the .deb installed.
 # FW: the tree holding tests/ and tools/ (default: this checkout).
 FW=${FW:-$(cd "$(dirname "$0")/.." && pwd)}
+. "$(dirname "$0")/no-print.sh"    # tests never reach a real printer
 cd "$FW"
 
 D=${DISPLAY:-:99}

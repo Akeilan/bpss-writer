@@ -17,6 +17,7 @@
 # SUITE = the suite checkout (default: next to this one).
 set -u
 W=$(cd "$(dirname "$0")/.." && pwd)
+. "$(dirname "$0")/no-print.sh"    # tests never reach a real printer
 OUT=${OUT:-$(cd "$W/.." && pwd)/build}
 LOGS=${LOGS:-$OUT/writer_release_logs}; mkdir -p "$LOGS"
 SUITE=${SUITE:-$(cd "$W/.." && pwd)/suite}

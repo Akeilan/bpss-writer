@@ -113,4 +113,33 @@ def printing_is_not_an_edit():
         E.ed.mark_saved()
     yield 0.3
     check("printing leaves the document saved", not E.ed.modified)
-run_scenarios(undo_leaves_nothing, undo_restores_settings, autorecover_keeps_everything, printing_is_not_an_edit)
+
+
+def printing_goes_to_the_fake_printer():
+    """The test scripts (tools/no-print.sh) put fake lp/lpstat first in PATH: Print goes to
+    them, never to a real printer. Without the fakes this part is skipped, so running this
+    script by hand never prints."""
+    import shutil
+    fake = os.environ.get("BPSS_NO_PRINT")
+    lp = shutil.which("lp")
+    if not fake or not lp or os.path.dirname(lp) != fake:
+        note("fake printer", "not set up (run through tools/run_native_tests.sh): skipped")
+        return
+    log_file = os.environ["BPSS_PRINT_LOG"]
+    before = open(log_file).read() if os.path.exists(log_file) else ""
+    win.backstage.open("print"); yield 1.5
+    win.backstage._print("Test_Printer", 2, "all", "", "two-sided-long-edge", True, 1); yield 1.0
+    try:
+        win.backstage.close()
+    except Exception:
+        pass
+    yield 0.3
+    after = open(log_file).read() if os.path.exists(log_file) else ""
+    new = after[len(before):]
+    check("Print ran the fake lp with the printer and copies", "lp -d Test_Printer -n 2" in new, new)
+    check("the CUPS server is out of reach", os.environ.get("CUPS_SERVER") == "/nonexistent/socket")
+    yield 0.2
+
+
+run_scenarios(undo_leaves_nothing, undo_restores_settings, autorecover_keeps_everything, printing_is_not_an_edit,
+              printing_goes_to_the_fake_printer)
