@@ -35,7 +35,8 @@ if [ -f "$CORE_SO" ]; then
   install -Dm644 "$CORE_SO" "$ROOT/usr/lib/bpss-writer/bpss_core.so"
   strip --strip-unneeded "$ROOT/usr/lib/bpss-writer/bpss_core.so"
   # SR-50: the published engine must not name the build machine's home folder
-  if strings "$ROOT/usr/lib/bpss-writer/bpss_core.so" | grep -q '/home/'; then
+  # (avoid grep -q under pipefail: early exit causes SIGPIPE and misses matches)
+  if strings "$ROOT/usr/lib/bpss-writer/bpss_core.so" | grep '/home/' >/dev/null; then
     echo "the engine binary carries /home/ paths; rebuild it with core/build-jammy.sh" >&2
     exit 1
   fi

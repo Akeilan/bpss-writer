@@ -16,17 +16,21 @@ from . import modelapi
 def _grab_screen():
     """The whole screen as a GdkPixbuf (gnome-screenshot when it's there,
     otherwise the X root window)."""
-    path = tempfile.mktemp(prefix="bpss-shot-", suffix=".png")
     tool = shutil.which("gnome-screenshot")
     if tool:
+        fd, path = tempfile.mkstemp(prefix="bpss-shot-", suffix=".png")
+        os.close(fd)
         try:
             subprocess.run([tool, "-f", path], timeout=10, check=False)
-            if os.path.exists(path):
-                pb = GdkPixbuf.Pixbuf.new_from_file(path)
-                os.remove(path)
-                return pb
+            if os.path.exists(path) and os.path.getsize(path) > 0:
+                return GdkPixbuf.Pixbuf.new_from_file(path)
         except Exception:
             pass
+        finally:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
     root = Gdk.get_default_root_window()
     w, h = root.get_width(), root.get_height()
     return Gdk.pixbuf_get_from_window(root, 0, 0, w, h)
@@ -51,11 +55,17 @@ def screenshot(win, clip=True):
 
 
 def _insert_pixbuf(win, pb):
-    path = tempfile.mktemp(prefix="bpss-shot-", suffix=".png")
-    pb.savev(path, "png", [], [])
-    from .native import objects
-    objects.insert_picture_path(win, path)
-    os.unlink(path)
+    fd, path = tempfile.mkstemp(prefix="bpss-shot-", suffix=".png")
+    os.close(fd)
+    try:
+        pb.savev(path, "png", [], [])
+        from .native import objects
+        objects.insert_picture_path(win, path)
+    finally:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
     return
 
 
