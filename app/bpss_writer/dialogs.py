@@ -161,7 +161,7 @@ class Dialogs(TextDialogs, DocDialogs, InsertDialogs, TableDialogs):
         b = d.add_button("Save", Gtk.ResponseType.ACCEPT)
         b.get_style_context().add_class("suggested-action")
         d.set_default_response(Gtk.ResponseType.ACCEPT)
-        d.set_do_overwrite_confirmation(True)
+        d.set_do_overwrite_confirmation(False)     # asked below, once the extension is on
         folder = os.path.dirname(self.eng.path) if self.eng.path and not self.eng.is_new \
             else self.last_dir
         d.set_current_folder(folder)
@@ -186,20 +186,49 @@ class Dialogs(TextDialogs, DocDialogs, InsertDialogs, TableDialogs):
                     base = os.path.splitext(cur)[0]
                     d.set_current_name(base + "." + ext)
         d.connect("notify::filter", filter_changed)
-        r = d.run()
-        path = d.get_filename() if r == Gtk.ResponseType.ACCEPT else None
-        chosen = d.get_filter()
+        while True:
+            r = d.run()
+            path = d.get_filename() if r == Gtk.ResponseType.ACCEPT else None
+            if not path:
+                break
+            chosen = next((e for e, ff in filters.items() if ff == d.get_filter()), None)
+            # SR-60e: the extension is added first, and the overwrite question asked about the
+            # file that will really be written ("report" with Word Document chosen asks about
+            # report.docx), so GTK's own question (about the name as typed) is not used
+            path = self.save_target(path, chosen)
+            if os.path.exists(path) and not self.replace_ok(path, d):
+                continue
+            break
         d.destroy()
         if not path:
             return None
-        ext = os.path.splitext(path)[1].lower().lstrip(".")
-        if ext not in dict(SAVE_TYPES):
-            for e, ff in filters.items():
-                if ff == chosen:
-                    path += "." + e
-                    break
         self.last_dir = os.path.dirname(path)
         return path
+
+    @staticmethod
+    def save_target(path, chosen_ext):
+        """The file Save As writes: the name as typed, with the chosen type's extension added
+        when it has none of the known ones."""
+        ext = os.path.splitext(path)[1].lower().lstrip(".")
+        if ext not in dict(SAVE_TYPES) and chosen_ext:
+            path += "." + chosen_ext
+        return path
+
+    def replace_ok(self, path, parent=None):
+        """The overwrite question for the file Save As would really write."""
+        d = Gtk.MessageDialog(transient_for=parent or self.win, modal=True,
+                              message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+                              text="A file named \u201c%s\u201d already exists. Do you want to replace it?"
+                              % os.path.basename(path))
+        d.format_secondary_text("The file already exists in \u201c%s\u201d. Replacing it will "
+                                "overwrite its contents." % os.path.basename(os.path.dirname(path) or "."))
+        d.add_button("Cancel", Gtk.ResponseType.CANCEL)
+        b = d.add_button("Replace", Gtk.ResponseType.ACCEPT)
+        b.get_style_context().add_class("destructive-action")
+        d.set_default_response(Gtk.ResponseType.CANCEL)
+        r = d.run()
+        d.destroy()
+        return r == Gtk.ResponseType.ACCEPT
 
     def open_file(self):
         d = Gtk.FileChooserDialog(title="Open", transient_for=self.win,

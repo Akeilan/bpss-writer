@@ -787,7 +787,7 @@ class Backstage(Gtk.Box):
         d.add_button("Cancel", Gtk.ResponseType.CANCEL)
         b = d.add_button("Publish", Gtk.ResponseType.ACCEPT)
         b.get_style_context().add_class("suggested-action")
-        d.set_do_overwrite_confirmation(True)
+        d.set_do_overwrite_confirmation(False)     # asked below, once ".pdf" is on
         eng = self.win.engine
         folder = os.path.dirname(eng.path) if eng.path and not eng.is_new else \
             self.win.dialogs.last_dir
@@ -818,15 +818,23 @@ class Backstage(Gtk.Box):
         extra.pack_start(right, False, False, 0)
         extra.show_all()
         d.set_extra_widget(extra)
-        r = d.run()
-        path = d.get_filename() if r == Gtk.ResponseType.ACCEPT else None
+        while True:
+            r = d.run()
+            path = d.get_filename() if r == Gtk.ResponseType.ACCEPT else None
+            if not path:
+                break
+            # SR-60e: ".pdf" goes on before the overwrite question, so it is asked about the
+            # file really written
+            if not path.lower().endswith(".pdf"):
+                path += ".pdf"
+            if os.path.exists(path) and not self.win.dialogs.replace_ok(path, d):
+                continue
+            break
         oa = openafter.get_active()
         minimum = small.get_active()
         d.destroy()
         if not path:
             return
-        if not path.lower().endswith(".pdf"):
-            path += ".pdf"
         fd = {"ExportBookmarks": opts["bookmarks"] != "none",
               "ExportBookmarksToPDFDestination": opts["bookmarks"] == "bookmarks",
               "UseTaggedPDF": bool(opts["tags"]),

@@ -355,12 +355,16 @@ def type_new_list(win):
         dd.add_button("Save", Gtk.ResponseType.ACCEPT)
         dd.set_current_folder(folder)
         dd.set_current_name("Address List.csv")
-        dd.set_do_overwrite_confirmation(True)
-        path = dd.get_filename() if dd.run() == Gtk.ResponseType.ACCEPT else None
+        dd.set_do_overwrite_confirmation(False)    # asked below, once ".csv" is on (SR-60e)
+        while True:
+            path = dd.get_filename() if dd.run() == Gtk.ResponseType.ACCEPT else None
+            if path and not path.lower().endswith(".csv"):
+                path += ".csv"
+            if path and os.path.exists(path) and not win.dialogs.replace_ok(path, dd):
+                continue
+            break
         dd.destroy()
         if path:
-            if not path.lower().endswith(".csv"):
-                path += ".csv"
             with open(path, "w", newline="", encoding="utf-8") as f:
                 w = csv.writer(f)
                 w.writerow(cols)
