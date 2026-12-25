@@ -1691,6 +1691,21 @@ impl Editor {
 
     /// Insert content at `off`: text, tabs ('\t') and line breaks ('\u{b}').
     fn insert_at(&mut self, p: NodeId, off: usize, text: &str) -> usize {
+        // SR-60c: control characters (pasted from a terminal, another program) cannot be
+        // written to XML. Word's own two are kept as what they mean; the rest are left out.
+        let cleaned;
+        let text = if text.chars().all(|c| crate::xml::xml_char_ok(c) || matches!(c, '\u{b}' | '\u{c}' | '\u{e}')) {
+            text
+        } else {
+            cleaned = text.chars().filter_map(|c| match c {
+                '\u{1e}' => Some('\u{2011}'),   // Word's non-breaking hyphen
+                '\u{1f}' => Some('\u{ad}'),     // Word's optional hyphen
+                '\u{b}' | '\u{c}' | '\u{e}' => Some(c),
+                c if crate::xml::xml_char_ok(c) => Some(c),
+                _ => None,
+            }).collect::<String>();
+            cleaned.as_str()
+        };
         let n = text.chars().count();
         if n == 0 {
             return 0;

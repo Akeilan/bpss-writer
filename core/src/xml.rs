@@ -69,12 +69,20 @@ fn attrs_of(e: &BytesStart) -> Result<Vec<(String, String)>, XmlError> {
     Ok(out)
 }
 
+/// Characters XML 1.0 allows (Char production), besides those a Rust string cannot hold.
+/// Anything else (C0 controls but tab, line feed and carriage return; U+FFFE, U+FFFF) makes the
+/// written part unreadable to every other program, so it is never written (SR-60c).
+pub fn xml_char_ok(ch: char) -> bool {
+    matches!(ch, '\t' | '\n' | '\r' | '\u{20}'..='\u{D7FF}' | '\u{E000}'..='\u{FFFD}' | '\u{10000}'..)
+}
+
 pub fn escape_text(s: &str, out: &mut String) {
     for ch in s.chars() {
         match ch {
             '&' => out.push_str("&amp;"),
             '<' => out.push_str("&lt;"),
             '>' => out.push_str("&gt;"),
+            _ if !xml_char_ok(ch) => {}
             _ => out.push(ch),
         }
     }
@@ -97,6 +105,7 @@ pub fn escape_attr(s: &str, out: &mut String) {
             '\n' => out.push_str("&#10;"),
             '\r' => out.push_str("&#13;"),
             '\t' => out.push_str("&#9;"),
+            _ if !xml_char_ok(ch) => {}
             _ => out.push(ch),
         }
     }
