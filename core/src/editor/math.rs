@@ -115,8 +115,10 @@ impl Editor {
         if x.name(x.root) == "m:oMath" { Some(x) } else { None }
     }
 
-    fn ensure_math_ns(&mut self) {
-        let root = self.doc.dom.root;
+    fn ensure_math_ns(&mut self, mut root: NodeId) {
+        while let Some(par) = self.doc.dom.parent(root) {
+            root = par;
+        }
         if self.doc.dom.attr(root, "xmlns:m").is_none() {
             self.doc.dom.set_attr(root, "xmlns:m", M_NS);
         }
@@ -129,7 +131,7 @@ impl Editor {
             return false;
         }
         self.begin();
-        self.ensure_math_ns();
+        self.ensure_math_ns(node);
         let dom = &mut self.doc.dom;
         for k in dom.children(node).to_vec() {
             dom.detach(k);
@@ -149,8 +151,8 @@ impl Editor {
         self.begin_group("Insert Equation");
         self.begin();
         self.delete_selection();
-        self.ensure_math_ns();
         let p = self.caret.para;
+        self.ensure_math_ns(p);
         let off = self.caret.off;
         let (parent, idx, _) = self.split_runs_at(p, off);
         let dom = &mut self.doc.dom;

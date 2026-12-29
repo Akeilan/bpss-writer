@@ -446,7 +446,9 @@ class Reader:
                 self._cur_st = st
             if w == "u" and a is not None:
                 if not st.skip and (st.dest == "body" or st.dest in self.TEXT_DESTS):
-                    self.text(st, chr(a + 65536 if a < 0 else a))
+                    code = a + 65536 if a < 0 else a
+                    if 0 <= code <= 0x10FFFF and not (0xD800 <= code <= 0xDFFF):
+                        self.text(st, chr(code))
                 ucskip = st.uc
                 continue
             if w == "uc":
