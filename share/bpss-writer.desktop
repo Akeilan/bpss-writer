@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=Word Processor
+Name=BPSS Word Processor
 GenericName=Word Processor
 Comment=Part of the Basic Productivity Software Suite
 Exec=bpss-writer %U
